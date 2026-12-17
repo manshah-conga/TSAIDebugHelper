@@ -1,12 +1,33 @@
 {
  "admin": {
   "days": 7,
-  "from": "2026-11-10",
-  "to": "2026-11-16",
-  "previous_from": "2026-11-03",
-  "previous_to": "2026-11-09",
+  "from": "2026-11-14",
+  "to": "2026-11-20",
+  "previous_from": "2026-11-07",
+  "previous_to": "2026-11-13",
   "previous_has_data": true,
   "scope": "all users",
+  "team": null,
+  "by_manager": null,
+  "feedback_levels": [
+   {
+    "key": "not_helpful",
+    "label": "Not helpful"
+   },
+   {
+    "key": "guidance",
+    "label": "Provided guidance or direction"
+   },
+   {
+    "key": "partial",
+    "label": "Partially resolved the issue"
+   },
+   {
+    "key": "resolved",
+    "label": "Resolved the issue"
+   }
+  ],
+  "feedback_default": "resolved",
   "current": {
    "questions": 4,
    "failed_questions": 1,
@@ -34,7 +55,63 @@
    "accounts_worked_on": 2,
    "orgs_connected": 2,
    "org_refreshes": 0,
-   "new_users": 3
+   "new_users": 3,
+   "feedback": {
+    "rated": 0,
+    "explicit": 0,
+    "default": 0,
+    "raters": 0,
+    "levels": [
+     {
+      "key": "not_helpful",
+      "label": "Not helpful",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "guidance",
+      "label": "Provided guidance or direction",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "partial",
+      "label": "Partially resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "resolved",
+      "label": "Resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     }
+    ],
+    "buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    },
+    "helpful_rate": null,
+    "partial_rate": null,
+    "not_helpful_rate": null,
+    "explicit_helpful_rate": null
+   },
+   "rated_answers": 0,
+   "explicit_ratings": 0,
+   "helpful_answers": 0,
+   "partial_answers": 0,
+   "not_helpful_answers": 0,
+   "helpful_rate": null,
+   "not_helpful_rate": null
   },
   "previous": {
    "questions": 1,
@@ -63,7 +140,63 @@
    "accounts_worked_on": 1,
    "orgs_connected": 0,
    "org_refreshes": 0,
-   "new_users": 0
+   "new_users": 0,
+   "feedback": {
+    "rated": 0,
+    "explicit": 0,
+    "default": 0,
+    "raters": 0,
+    "levels": [
+     {
+      "key": "not_helpful",
+      "label": "Not helpful",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "guidance",
+      "label": "Provided guidance or direction",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "partial",
+      "label": "Partially resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "resolved",
+      "label": "Resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     }
+    ],
+    "buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    },
+    "helpful_rate": null,
+    "partial_rate": null,
+    "not_helpful_rate": null,
+    "explicit_helpful_rate": null
+   },
+   "rated_answers": 0,
+   "explicit_ratings": 0,
+   "helpful_answers": 0,
+   "partial_answers": 0,
+   "not_helpful_answers": 0,
+   "helpful_rate": null,
+   "not_helpful_rate": null
   },
   "inventory": {
    "orgs_total": 3,
@@ -75,7 +208,7 @@
   },
   "trend": [
    {
-    "date": "2026-11-10",
+    "date": "2026-11-14",
     "questions": 0,
     "tokens": 0,
     "actions": 0,
@@ -83,7 +216,7 @@
     "active_users": 0
    },
    {
-    "date": "2026-11-11",
+    "date": "2026-11-15",
     "questions": 0,
     "tokens": 0,
     "actions": 0,
@@ -91,7 +224,7 @@
     "active_users": 0
    },
    {
-    "date": "2026-11-12",
+    "date": "2026-11-16",
     "questions": 0,
     "tokens": 0,
     "actions": 0,
@@ -99,7 +232,7 @@
     "active_users": 0
    },
    {
-    "date": "2026-11-13",
+    "date": "2026-11-17",
     "questions": 0,
     "tokens": 0,
     "actions": 2,
@@ -109,35 +242,35 @@
     "active_users": 1
    },
    {
-    "date": "2026-11-14",
+    "date": "2026-11-18",
     "questions": 1,
     "tokens": 3000,
     "actions": 2,
     "users": [
-     "dana",
-     "sam"
+     "sam",
+     "dana"
     ],
     "active_users": 2
    },
    {
-    "date": "2026-11-15",
+    "date": "2026-11-19",
     "questions": 2,
     "tokens": 2500,
     "actions": 2,
     "users": [
-     "dana",
-     "sam"
+     "sam",
+     "dana"
     ],
     "active_users": 2
    },
    {
-    "date": "2026-11-16",
+    "date": "2026-11-20",
     "questions": 1,
     "tokens": 1000,
     "actions": 3,
     "users": [
-     "dana",
-     "admin"
+     "admin",
+     "dana"
     ],
     "active_users": 2
    }
@@ -216,11 +349,21 @@
      "web"
     ],
     "days": [
-     "2026-11-14",
-     "2026-11-16",
-     "2026-11-15"
+     "2026-11-18",
+     "2026-11-20",
+     "2026-11-19"
     ],
-    "active_days": 3
+    "active_days": 3,
+    "manager_id": null,
+    "manager": null,
+    "rated_answers": 0,
+    "explicit_ratings": 0,
+    "helpful_rate": null,
+    "feedback_buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    }
    },
    {
     "username": "sam",
@@ -233,11 +376,21 @@
      "web"
     ],
     "days": [
-     "2026-11-14",
-     "2026-11-13",
-     "2026-11-15"
+     "2026-11-17",
+     "2026-11-18",
+     "2026-11-19"
     ],
-    "active_days": 3
+    "active_days": 3,
+    "manager_id": null,
+    "manager": null,
+    "rated_answers": 0,
+    "explicit_ratings": 0,
+    "helpful_rate": null,
+    "feedback_buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    }
    },
    {
     "username": "admin",
@@ -250,9 +403,19 @@
      "web"
     ],
     "days": [
-     "2026-11-16"
+     "2026-11-20"
     ],
-    "active_days": 1
+    "active_days": 1,
+    "manager_id": null,
+    "manager": null,
+    "rated_answers": 0,
+    "explicit_ratings": 0,
+    "helpful_rate": null,
+    "feedback_buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    }
    }
   ],
   "top_features": [
@@ -294,16 +457,38 @@
     "tokens": 6500
    }
   ],
-  "generated_at": "2026-11-16T17:06:28Z"
+  "generated_at": "2026-11-20T18:19:02Z",
+  "teams": []
  },
  "admin_user": {
   "days": 7,
-  "from": "2026-11-10",
-  "to": "2026-11-16",
-  "previous_from": "2026-11-03",
-  "previous_to": "2026-11-09",
+  "from": "2026-11-14",
+  "to": "2026-11-20",
+  "previous_from": "2026-11-07",
+  "previous_to": "2026-11-13",
   "previous_has_data": true,
   "scope": "sam",
+  "team": null,
+  "by_manager": null,
+  "feedback_levels": [
+   {
+    "key": "not_helpful",
+    "label": "Not helpful"
+   },
+   {
+    "key": "guidance",
+    "label": "Provided guidance or direction"
+   },
+   {
+    "key": "partial",
+    "label": "Partially resolved the issue"
+   },
+   {
+    "key": "resolved",
+    "label": "Resolved the issue"
+   }
+  ],
+  "feedback_default": "resolved",
   "current": {
    "questions": 1,
    "failed_questions": 1,
@@ -331,7 +516,63 @@
    "accounts_worked_on": 1,
    "orgs_connected": 1,
    "org_refreshes": 0,
-   "new_users": null
+   "new_users": null,
+   "feedback": {
+    "rated": 0,
+    "explicit": 0,
+    "default": 0,
+    "raters": 0,
+    "levels": [
+     {
+      "key": "not_helpful",
+      "label": "Not helpful",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "guidance",
+      "label": "Provided guidance or direction",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "partial",
+      "label": "Partially resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "resolved",
+      "label": "Resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     }
+    ],
+    "buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    },
+    "helpful_rate": null,
+    "partial_rate": null,
+    "not_helpful_rate": null,
+    "explicit_helpful_rate": null
+   },
+   "rated_answers": 0,
+   "explicit_ratings": 0,
+   "helpful_answers": 0,
+   "partial_answers": 0,
+   "not_helpful_answers": 0,
+   "helpful_rate": null,
+   "not_helpful_rate": null
   },
   "previous": {
    "questions": 0,
@@ -360,7 +601,63 @@
    "accounts_worked_on": 0,
    "orgs_connected": 0,
    "org_refreshes": 0,
-   "new_users": null
+   "new_users": null,
+   "feedback": {
+    "rated": 0,
+    "explicit": 0,
+    "default": 0,
+    "raters": 0,
+    "levels": [
+     {
+      "key": "not_helpful",
+      "label": "Not helpful",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "guidance",
+      "label": "Provided guidance or direction",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "partial",
+      "label": "Partially resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "resolved",
+      "label": "Resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     }
+    ],
+    "buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    },
+    "helpful_rate": null,
+    "partial_rate": null,
+    "not_helpful_rate": null,
+    "explicit_helpful_rate": null
+   },
+   "rated_answers": 0,
+   "explicit_ratings": 0,
+   "helpful_answers": 0,
+   "partial_answers": 0,
+   "not_helpful_answers": 0,
+   "helpful_rate": null,
+   "not_helpful_rate": null
   },
   "inventory": {
    "orgs_total": 3,
@@ -372,7 +669,7 @@
   },
   "trend": [
    {
-    "date": "2026-11-10",
+    "date": "2026-11-14",
     "questions": 0,
     "tokens": 0,
     "actions": 0,
@@ -380,7 +677,7 @@
     "active_users": 0
    },
    {
-    "date": "2026-11-11",
+    "date": "2026-11-15",
     "questions": 0,
     "tokens": 0,
     "actions": 0,
@@ -388,7 +685,7 @@
     "active_users": 0
    },
    {
-    "date": "2026-11-12",
+    "date": "2026-11-16",
     "questions": 0,
     "tokens": 0,
     "actions": 0,
@@ -396,7 +693,7 @@
     "active_users": 0
    },
    {
-    "date": "2026-11-13",
+    "date": "2026-11-17",
     "questions": 0,
     "tokens": 0,
     "actions": 2,
@@ -406,7 +703,7 @@
     "active_users": 1
    },
    {
-    "date": "2026-11-14",
+    "date": "2026-11-18",
     "questions": 0,
     "tokens": 0,
     "actions": 1,
@@ -416,7 +713,7 @@
     "active_users": 1
    },
    {
-    "date": "2026-11-15",
+    "date": "2026-11-19",
     "questions": 1,
     "tokens": 500,
     "actions": 0,
@@ -426,7 +723,7 @@
     "active_users": 1
    },
    {
-    "date": "2026-11-16",
+    "date": "2026-11-20",
     "questions": 0,
     "tokens": 0,
     "actions": 0,
@@ -481,16 +778,38 @@
     "tokens": 500
    }
   ],
-  "generated_at": "2026-11-16T17:06:28Z"
+  "generated_at": "2026-11-20T18:19:02Z",
+  "teams": []
  },
  "user": {
   "days": 7,
-  "from": "2026-11-10",
-  "to": "2026-11-16",
-  "previous_from": "2026-11-03",
-  "previous_to": "2026-11-09",
+  "from": "2026-11-14",
+  "to": "2026-11-20",
+  "previous_from": "2026-11-07",
+  "previous_to": "2026-11-13",
   "previous_has_data": true,
   "scope": "dana",
+  "team": null,
+  "by_manager": null,
+  "feedback_levels": [
+   {
+    "key": "not_helpful",
+    "label": "Not helpful"
+   },
+   {
+    "key": "guidance",
+    "label": "Provided guidance or direction"
+   },
+   {
+    "key": "partial",
+    "label": "Partially resolved the issue"
+   },
+   {
+    "key": "resolved",
+    "label": "Resolved the issue"
+   }
+  ],
+  "feedback_default": "resolved",
   "current": {
    "questions": 3,
    "failed_questions": 0,
@@ -518,7 +837,63 @@
    "accounts_worked_on": 1,
    "orgs_connected": 1,
    "org_refreshes": 0,
-   "new_users": null
+   "new_users": null,
+   "feedback": {
+    "rated": 0,
+    "explicit": 0,
+    "default": 0,
+    "raters": 0,
+    "levels": [
+     {
+      "key": "not_helpful",
+      "label": "Not helpful",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "guidance",
+      "label": "Provided guidance or direction",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "partial",
+      "label": "Partially resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "resolved",
+      "label": "Resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     }
+    ],
+    "buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    },
+    "helpful_rate": null,
+    "partial_rate": null,
+    "not_helpful_rate": null,
+    "explicit_helpful_rate": null
+   },
+   "rated_answers": 0,
+   "explicit_ratings": 0,
+   "helpful_answers": 0,
+   "partial_answers": 0,
+   "not_helpful_answers": 0,
+   "helpful_rate": null,
+   "not_helpful_rate": null
   },
   "previous": {
    "questions": 1,
@@ -547,7 +922,63 @@
    "accounts_worked_on": 1,
    "orgs_connected": 0,
    "org_refreshes": 0,
-   "new_users": null
+   "new_users": null,
+   "feedback": {
+    "rated": 0,
+    "explicit": 0,
+    "default": 0,
+    "raters": 0,
+    "levels": [
+     {
+      "key": "not_helpful",
+      "label": "Not helpful",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "guidance",
+      "label": "Provided guidance or direction",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "partial",
+      "label": "Partially resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "resolved",
+      "label": "Resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     }
+    ],
+    "buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    },
+    "helpful_rate": null,
+    "partial_rate": null,
+    "not_helpful_rate": null,
+    "explicit_helpful_rate": null
+   },
+   "rated_answers": 0,
+   "explicit_ratings": 0,
+   "helpful_answers": 0,
+   "partial_answers": 0,
+   "not_helpful_answers": 0,
+   "helpful_rate": null,
+   "not_helpful_rate": null
   },
   "inventory": {
    "orgs_total": 2,
@@ -559,39 +990,39 @@
   },
   "trend": [
    {
-    "date": "2026-11-10",
-    "questions": 0,
-    "tokens": 0,
-    "actions": 0,
-    "users": [],
-    "active_users": 0
-   },
-   {
-    "date": "2026-11-11",
-    "questions": 0,
-    "tokens": 0,
-    "actions": 0,
-    "users": [],
-    "active_users": 0
-   },
-   {
-    "date": "2026-11-12",
-    "questions": 0,
-    "tokens": 0,
-    "actions": 0,
-    "users": [],
-    "active_users": 0
-   },
-   {
-    "date": "2026-11-13",
-    "questions": 0,
-    "tokens": 0,
-    "actions": 0,
-    "users": [],
-    "active_users": 0
-   },
-   {
     "date": "2026-11-14",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-15",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-16",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-17",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-18",
     "questions": 1,
     "tokens": 3000,
     "actions": 1,
@@ -601,7 +1032,7 @@
     "active_users": 1
    },
    {
-    "date": "2026-11-15",
+    "date": "2026-11-19",
     "questions": 1,
     "tokens": 2000,
     "actions": 2,
@@ -611,7 +1042,7 @@
     "active_users": 1
    },
    {
-    "date": "2026-11-16",
+    "date": "2026-11-20",
     "questions": 1,
     "tokens": 1000,
     "actions": 3,
@@ -699,6 +1130,7 @@
     "tokens": 6000
    }
   ],
-  "generated_at": "2026-11-16T17:06:28Z"
+  "generated_at": "2026-11-20T18:19:02Z",
+  "teams": []
  }
 }

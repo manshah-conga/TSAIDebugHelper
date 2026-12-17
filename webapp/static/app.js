@@ -3139,7 +3139,7 @@ function applyRole() {
 }
 
 // Must match APP_BUILD in app/main.py and the ?v= on index.html's assets.
-const CLIENT_BUILD = 36;
+const CLIENT_BUILD = 37;
 let SERVER_BUILD = null;   // null = not checked yet, 0 = a server too old to report one
 
 /** Static files are served fresh, but the server's Python is only loaded at
@@ -3594,13 +3594,117 @@ async function createUser() {
 }
 
 async function loadUsers() {
+  // Managers first: the users table needs the list for its Manager column.
+  ADMIN_MANAGERS = ((await apiJson("/api/admin/managers", {}, null)) || {}).managers || [];
   await Promise.all([renderUsersTable(), renderLimitsEditor()]);
+}
+
+// ---------- admin: managers ----------
+//
+// The list users are mapped to (app/managers.py). Admin-only on the server;
+// this whole tab is admin-only in the UI too.
+
+let ADMIN_MANAGERS = [];
+
+function renderManagersTable(users) {
+  const tbody = document.getElementById("managersTable");
+  if (!tbody) return;
+  const sel = document.getElementById("mgrUser");
+  if (sel) {
+    const keep = sel.value;
+    sel.innerHTML = `<option value="">&mdash; none &mdash;</option>` + Object.keys(users || {}).sort()
+      .map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
+    sel.value = keep;
+  }
+  fillTable(tbody, ADMIN_MANAGERS, 5,
+    "No managers yet. Add one above, then pick them in a user's Manager column.", m => {
+      const tr = document.createElement("tr");
+      const id = escapeHtml(m.id);
+      tr.innerHTML = `<td><b>${escapeHtml(m.name)}</b></td>
+        <td>${m.email ? escapeHtml(m.email) : `<span class="muted">&mdash;</span>`}</td>
+        <td>${m.username ? `<span class="tag tag-info" title="Can open this team's executive summary">${escapeHtml(m.username)}</span>`
+                         : `<span class="muted">not linked</span>`}</td>
+        <td class="num" title="${escapeHtml((m.team || []).join(", "))}">${m.team_size || 0}</td>
+        <td class="row-actions">
+          <button class="secondary" onclick="editManager('${id}')">Edit</button>
+          <button class="secondary" onclick="deleteManager('${id}')">Remove</button>
+        </td>`;
+      return tr;
+    });
+}
+
+async function createManager() {
+  const statusEl = document.getElementById("mgrStatus");
+  const name = document.getElementById("mgrName").value.trim();
+  const email = document.getElementById("mgrEmail").value.trim();
+  const username = document.getElementById("mgrUser").value;
+  const res = await api("/api/admin/managers", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email: email || null, username: username || null }),
+  });
+  if (!res.ok) { statusEl.textContent = await errorText(res); statusEl.className = "status-line error"; return; }
+  statusEl.textContent = `Added ${name}. Assign their team in the Users table below.`;
+  statusEl.className = "status-line ok";
+  document.getElementById("mgrName").value = "";
+  document.getElementById("mgrEmail").value = "";
+  document.getElementById("mgrUser").value = "";
+  loadUsers();
+}
+
+async function editManager(id) {
+  const m = ADMIN_MANAGERS.find(x => x.id === id);
+  if (!m) return;
+  const users = await apiJson("/api/admin/users", {}, {}) || {};
+  const opts = `<option value="">&mdash; none &mdash;</option>` + Object.keys(users).sort().map(u =>
+    `<option value="${escapeHtml(u)}" ${u === m.username ? "selected" : ""}>${escapeHtml(u)}</option>`).join("");
+  const answer = await modal({
+    title: `Edit ${m.name}`,
+    body: "A linked account can open the executive summary for this team only.",
+    fields: [
+      { name: "name", label: "Name", value: m.name },
+      { name: "email", label: "Email (optional)", value: m.email || "" },
+      { name: "username", label: "Linked account (optional)", type: "select", optionsHtml: opts },
+    ],
+    submitLabel: "Save",
+  });
+  if (!answer) return;
+  const res = await api(`/api/admin/managers/${encodeURIComponent(id)}`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: (answer.name || "").trim(), email: (answer.email || "").trim() || null,
+                           username: answer.username || null }),
+  });
+  toast(res.ok ? "Manager updated." : await errorText(res), res.ok ? "ok" : "error");
+  loadUsers();
+}
+
+async function deleteManager(id) {
+  const m = ADMIN_MANAGERS.find(x => x.id === id);
+  if (!m) return;
+  const n = m.team_size || 0;
+  if (!await confirmModal(`Remove ${m.name}?`,
+      n ? `${n} user${n === 1 ? "" : "s"} report${n === 1 ? "s" : ""} to them and will show as "No manager" until reassigned.`
+        : "Nobody is assigned to them.", "Remove")) return;
+  const res = await api(`/api/admin/managers/${encodeURIComponent(id)}`, { method: "DELETE" });
+  toast(res.ok ? `${m.name} removed.` : await errorText(res), res.ok ? "ok" : "error");
+  loadUsers();
+}
+
+async function setUserManager(name, managerId) {
+  const res = await api(`/api/admin/users/${encodeURIComponent(name)}/manager`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ manager_id: managerId || null }),
+  });
+  const m = ADMIN_MANAGERS.find(x => x.id === managerId);
+  toast(res.ok ? (m ? `${name} now reports to ${m.name}.` : `${name} has no manager.`) : await errorText(res),
+        res.ok ? "ok" : "error");
+  loadUsers();
 }
 
 async function renderUsersTable() {
   const tbody = document.getElementById("usersTable");
   const users = await apiJson("/api/admin/users", {}, {}) || {};
-  fillTable(tbody, Object.entries(users), 8, "No users.", ([name, u]) => {
+  renderManagersTable(users);
+  fillTable(tbody, Object.entries(users), 9, "No users.", ([name, u]) => {
     const tr = document.createElement("tr");
     const isSelf = CURRENT_USER && name === CURRENT_USER.username;
     const q = u.quota || {};
@@ -3625,8 +3729,18 @@ async function renderUsersTable() {
               (u.verified_by ? "by " + u.verified_by : "") + (u.verified_at ? " " + fmtWhen(u.verified_at) : ""))}">verified</span>`
           : `<span class="tag tag-warn">unverified</span>`);
 
+    const known = ADMIN_MANAGERS.some(m => m.id === u.manager_id);
+    const mgrSel = `<select class="user-mgr-select" onchange="setUserManager('${escapeHtml(name)}', this.value)"
+        title="Who ${escapeHtml(name)} reports to">
+      <option value="">&mdash; none &mdash;</option>
+      ${ADMIN_MANAGERS.map(m => `<option value="${escapeHtml(m.id)}" ${u.manager_id === m.id ? "selected" : ""}>${
+        escapeHtml(m.name)}</option>`).join("")}
+      ${u.manager_id && !known ? `<option value="${escapeHtml(u.manager_id)}" selected>(removed manager)</option>` : ""}
+    </select>`;
+
     tr.innerHTML = `<td>${escapeHtml(name)}${isSelf ? ' <span class="muted">(you)</span>' : ""}</td>
       <td>${roleSel}</td>
+      <td>${mgrSel}</td>
       <td>${u.disabled ? "<span style='color:var(--conga-color-status-error)'>disabled</span>" : "active"}</td>
       <td>${source}</td>
       <td>${verifyCell}</td>

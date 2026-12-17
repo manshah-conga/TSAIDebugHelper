@@ -23,14 +23,23 @@ sees the same layout scoped to themselves and to the orgs they can see --
 the summary is never a leaderboard for a non-admin, so the people table is
 admin-only.
 
+Teams (app/managers.py): an admin can narrow the summary to one manager's
+team, and gets a "by manager" table on the everyone view. A non-admin who is
+linked to a manager entry can open their own team's view, and nothing wider.
+
+Answer feedback (app/feedback.py) is joined in by turn id: how many answers
+were rated helpful / partially helpful / not helpful, with the ones left on
+the "Resolved" default counted separately from the ones someone chose.
+
 Nothing new is recorded. Everything is derived on read from data the two
-ledgers and the registry already hold; no customer content is involved.
+ledgers, the ratings index and the registry already hold; no customer
+content is involved.
 """
 import datetime
 import glob
 import os
 
-from . import activity, storage
+from . import activity, feedback, storage
 from . import usage as usage_ledger
 
 MAX_DAYS = 400
@@ -45,11 +54,12 @@ def _window(days, end):
     return [end - datetime.timedelta(days=i) for i in range(days - 1, -1, -1)]
 
 
-def _read(day_path_fn, day_list, username=None):
+def _read(day_path_fn, day_list, members=None):
+    """Every record in the window; only `members`' when a set is given."""
     out = []
     for day in day_list:
         for rec in storage.read_jsonl(day_path_fn(day)):
-            if username and rec.get("username") != username:
+            if members is not None and rec.get("username") not in members:
                 continue
             out.append(rec)
     return out
@@ -77,7 +87,7 @@ def _in_window(ts, day_list):
     return day_list[0].isoformat() <= d <= day_list[-1].isoformat()
 
 
-def _metrics(acts, llm, day_list, registry, users=None):
+def _metrics(acts, llm, day_list, registry, users=None, ratings=None):
     """Every headline figure for one window. `acts` and `llm` are already
     narrowed to the window and the scope."""
     actions = [r for r in acts if r.get("kind", "action") == "action"]
@@ -109,6 +119,7 @@ def _metrics(acts, llm, day_list, registry, users=None):
 
     new_users = (sum(1 for u in (users or {}).values() if _in_window(u.get("created_at"), day_list))
                  if users is not None else None)
+    fb = feedback.rollup(llm, ratings)
 
     return {
         "questions": questions,
@@ -141,34 +152,64 @@ def _metrics(acts, llm, day_list, registry, users=None):
                               if _in_window(e.get("first_onboarded_at"), day_list)),
         "org_refreshes": count(lambda r: r.get("action") == "org.refresh"),
         "new_users": new_users,
+        # Answer feedback. Flat copies of the headline rates so the
+        # period-vs-period table can compare them like any other figure.
+        "feedback": fb,
+        "rated_answers": fb["rated"],
+        "explicit_ratings": fb["explicit"],
+        "helpful_answers": fb["buckets"]["helpful"],
+        "partial_answers": fb["buckets"]["partial"],
+        "not_helpful_answers": fb["buckets"]["not_helpful"],
+        "helpful_rate": fb["helpful_rate"],
+        "not_helpful_rate": fb["not_helpful_rate"],
     }
 
 
-def summary(days=DEFAULT_DAYS, username=None, registry=None, users=None, include_people=True):
+def summary(days=DEFAULT_DAYS, username=None, registry=None, users=None, include_people=True,
+            team=None, managers=None, restrict_orgs=False):
     """The executive summary for the last `days` UTC days (today inclusive)
     and the same-length period immediately before it.
 
     `registry` is the set of orgs in scope (all of them for an admin, the
     visible ones for anyone else). `users` is the account list, or None when
-    the caller may not see other accounts."""
+    the caller may not see other accounts.
+
+    `team` ({"id", "name", "members"}) narrows everything to one manager's
+    people. `managers` (managers.with_teams()) adds the by-manager table to
+    an unnarrowed view. `restrict_orgs` drops org rows outside `registry`,
+    for a non-admin manager whose team works on orgs they cannot see."""
     days = max(1, min(int(days or DEFAULT_DAYS), MAX_DAYS))
     registry = registry if registry is not None else storage.load_registry()
     end = _today()
     cur = _window(days, end)
     prev = _window(days, cur[0] - datetime.timedelta(days=1))
 
-    acts = _read(activity._day_path, cur, username)
-    llm = _read(usage_ledger._day_path, cur, username)
-    p_acts = _read(activity._day_path, prev, username)
-    p_llm = _read(usage_ledger._day_path, prev, username)
+    if username:
+        members = {username}
+    elif team is not None:
+        members = set(team.get("members") or [])
+    else:
+        members = None
 
-    # Narrowed to one account, "orgs connected" means orgs that account
-    # connected (the registry's owner), and "new accounts" means nothing.
-    owned = ({k: v for k, v in registry.items() if v.get("owner") == username}
-             if username else registry)
-    people = None if username else users
-    current = _metrics(acts, llm, cur, registry, people)
-    previous = _metrics(p_acts, p_llm, prev, registry, people)
+    acts = _read(activity._day_path, cur, members)
+    llm = _read(usage_ledger._day_path, cur, members)
+    p_acts = _read(activity._day_path, prev, members)
+    p_llm = _read(usage_ledger._day_path, prev, members)
+    ratings = feedback.load_ratings()
+
+    # Narrowed to one account or one team, "orgs connected" means orgs those
+    # people connected (the registry's owner); "new accounts" means nothing
+    # for one account and "new team members' accounts" for a team.
+    owned = ({k: v for k, v in registry.items() if v.get("owner") in members}
+             if members is not None else registry)
+    if username:
+        people = None
+    elif team is not None:
+        people = {u: d for u, d in (users or {}).items() if u in members}
+    else:
+        people = users
+    current = _metrics(acts, llm, cur, registry, people, ratings)
+    previous = _metrics(p_acts, p_llm, prev, registry, people, ratings)
     for m, win in ((current, cur), (previous, prev)):
         m["orgs_connected"] = sum(1 for e in owned.values()
                                   if _in_window(e.get("first_onboarded_at"), win))
@@ -185,14 +226,16 @@ def summary(days=DEFAULT_DAYS, username=None, registry=None, users=None, include
             if isinstance(v, (int, float)):
                 counts[k] = counts.get(k, 0) + int(v)
     accounts_total = {e.get("account") for e in registry.values() if e.get("account")}
+    inv_users = people if team is not None else users
     inventory = {
         "orgs_total": len(registry),
         "accounts_total": len(accounts_total),
         "orgs_unassigned": sum(1 for e in registry.values() if not e.get("account")),
         "components_indexed": sum(counts.values()),
-        "users_total": (sum(1 for u in users.values() if not u.get("disabled")) if users is not None else None),
-        "users_verified": (sum(1 for u in users.values() if u.get("verified") and not u.get("disabled"))
-                           if users is not None else None),
+        "users_total": (sum(1 for u in inv_users.values() if not u.get("disabled"))
+                        if inv_users is not None else None),
+        "users_verified": (sum(1 for u in inv_users.values() if u.get("verified") and not u.get("disabled"))
+                           if inv_users is not None else None),
     }
 
     # --- per day: questions, tokens, actions, active people
@@ -237,6 +280,8 @@ def summary(days=DEFAULT_DAYS, username=None, registry=None, users=None, include
                 x["incidents"] += 1
             if r.get("username"):
                 x["users"].add(r["username"])
+    if restrict_orgs:
+        orgs = {k: v for k, v in orgs.items() if k in registry}
     top_orgs = sorted(({**v, "users": len(v["users"])} for v in orgs.values()),
                       key=lambda x: (x["questions"] + x["actions"], x["tokens"]), reverse=True)[:8]
 
@@ -279,9 +324,30 @@ def summary(days=DEFAULT_DAYS, username=None, registry=None, users=None, include
                 p["incidents"] += 1
             if r.get("ok", True) and (a == "log.parse" or (a == "incident.file" and (r.get("meta") or {}).get("has_log"))):
                 p["logs"] += 1
-        top_users = sorted(({**v, "channels": sorted(v["channels"]), "active_days": len(v.pop("days"))}
-                            for v in people.values()),
-                           key=lambda x: (x["questions"] + x["actions"], x["tokens"]), reverse=True)[:10]
+        # A team view lists the whole team, including anyone who did nothing
+        # -- "who has not picked this up yet" is half of what a manager asks.
+        if team is not None:
+            for u in members:
+                person(u)
+        llm_by_user = {}
+        for r in llm:
+            if r.get("username"):
+                llm_by_user.setdefault(r["username"], []).append(r)
+        mgr_names = {m["id"]: m.get("name") for m in (managers or [])}
+        if team is not None and team.get("id"):
+            mgr_names.setdefault(team["id"], team.get("name"))
+
+        def finish(v):
+            fb = feedback.rollup(llm_by_user.get(v["username"], []), ratings)
+            mid = ((users or {}).get(v["username"]) or {}).get("manager_id")
+            return {**v, "channels": sorted(v["channels"]), "active_days": len(v.pop("days")),
+                    "manager_id": mid, "manager": mgr_names.get(mid) if mid else None,
+                    "rated_answers": fb["rated"], "explicit_ratings": fb["explicit"],
+                    "helpful_rate": fb["helpful_rate"], "feedback_buckets": fb["buckets"]}
+        top_users = sorted((finish(v) for v in people.values()),
+                           key=lambda x: (x["questions"] + x["actions"], x["tokens"]), reverse=True)
+        if team is None:
+            top_users = top_users[:10]
 
     # --- channel mix + what people actually do
     channels = {}
@@ -306,6 +372,15 @@ def summary(days=DEFAULT_DAYS, username=None, registry=None, users=None, include
         x["tokens"] += _int(r.get("total_tokens"))
     top_models = sorted(models.values(), key=lambda x: x["tokens"], reverse=True)[:5]
 
+    by_manager = _by_manager(managers, users, llm, acts, ratings) if (members is None and managers) else None
+
+    if username:
+        scope = username
+    elif team is not None:
+        scope = f"{team.get('name')}'s team"
+    else:
+        scope = "all users"
+
     return {
         "days": days,
         "from": cur[0].isoformat(),
@@ -313,7 +388,12 @@ def summary(days=DEFAULT_DAYS, username=None, registry=None, users=None, include
         "previous_from": prev[0].isoformat(),
         "previous_to": prev[-1].isoformat(),
         "previous_has_data": previous_has_data,
-        "scope": username or "all users",
+        "scope": scope,
+        "team": ({"id": team.get("id"), "name": team.get("name"), "size": len(members)}
+                 if team is not None else None),
+        "by_manager": by_manager,
+        "feedback_levels": [{"key": k, "label": label} for k, label in feedback.LEVELS],
+        "feedback_default": feedback.DEFAULT,
         "current": current,
         "previous": previous,
         "inventory": inventory,
@@ -337,3 +417,71 @@ def _earliest_ledger_day():
             if len(stem) == 10 and stem[4] == "-":
                 days.append(stem)
     return min(days) if days else None
+
+
+def _by_manager(managers, users, llm, acts, ratings):
+    """One row per manager, plus "No manager" for everyone unassigned.
+
+    Team size is the mapping as it stands now; the activity figures are the
+    window's. Someone moved between teams mid-period counts wholly toward
+    their current manager -- the mapping is not versioned, and a team view
+    that split one person's month across two managers would surprise more
+    people than it helped."""
+    users = users or {}
+    names = {m["id"]: m for m in managers}
+    team_of = {}
+    for u, d in users.items():
+        mid = d.get("manager_id")
+        team_of[u] = mid if mid in names else None
+
+    rows = {}
+
+    def row(mid):
+        if mid not in rows:
+            m = names.get(mid) or {}
+            rows[mid] = {"manager_id": mid, "manager": m.get("name") if mid else None,
+                         "linked_username": m.get("username") if mid else None,
+                         "team_size": 0, "active": set(), "questions": 0, "tokens": 0,
+                         "actions": 0, "incidents": 0, "logs": 0, "llm": []}
+        return rows[mid]
+
+    for m in managers:
+        row(m["id"])
+    for u, d in users.items():
+        if not d.get("disabled"):
+            row(team_of[u])["team_size"] += 1
+    for r in llm:
+        u = r.get("username")
+        if not u:
+            continue
+        x = row(team_of.get(u))
+        x["questions"] += 1
+        x["tokens"] += _int(r.get("total_tokens"))
+        x["active"].add(u)
+        x["llm"].append(r)
+    for r in acts:
+        u = r.get("username")
+        if not u:
+            continue
+        x = row(team_of.get(u))
+        x["active"].add(u)
+        if r.get("kind", "action") != "action":
+            continue
+        x["actions"] += 1
+        a = r.get("action")
+        if a == "incident.file" and r.get("ok", True):
+            x["incidents"] += 1
+        if r.get("ok", True) and (a == "log.parse" or (a == "incident.file" and (r.get("meta") or {}).get("has_log"))):
+            x["logs"] += 1
+
+    out = []
+    for mid, x in rows.items():
+        fb = feedback.rollup(x.pop("llm"), ratings)
+        if mid is None and not x["team_size"] and not x["active"]:
+            continue
+        out.append({**x, "active": len(x["active"]), "rated_answers": fb["rated"],
+                    "explicit_ratings": fb["explicit"], "feedback_buckets": fb["buckets"],
+                    "helpful_rate": fb["helpful_rate"], "partial_rate": fb["partial_rate"],
+                    "not_helpful_rate": fb["not_helpful_rate"]})
+    # Named managers alphabetically, "No manager" last.
+    return sorted(out, key=lambda r: (r["manager_id"] is None, (r["manager"] or "").lower()))

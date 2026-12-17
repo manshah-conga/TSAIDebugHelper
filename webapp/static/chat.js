@@ -831,6 +831,10 @@ function renderMessage(m) {
     el.appendChild(chatEl("div", "chat-notice", escapeHtml(m.notice)));
   }
 
+  if (m.turn_id && !(CHAT.streaming && m === CHAT.liveMsg)) {
+    el.appendChild(renderFeedback(m));
+  }
+
   if (m.usage) {
     const u = m.usage;
     el.appendChild(chatEl("div", "chat-usage",
@@ -839,6 +843,69 @@ function renderMessage(m) {
       (u.cost !== null && u.cost !== undefined ? ` &middot; ${fmtCost(u.cost)}` : "")));
   }
   return el;
+}
+
+// ---------- answer feedback ----------
+//
+// Four levels under every finished answer. "Resolved the issue" is shown
+// selected until the user picks something else (app/feedback.py counts an
+// unrated answer as resolved, and keeps "chosen" apart from "default").
+
+const FEEDBACK_LEVELS = [
+  { key: "not_helpful", label: "Not helpful" },
+  { key: "guidance", label: "Provided guidance or direction" },
+  { key: "partial", label: "Partially resolved the issue" },
+  { key: "resolved", label: "Resolved the issue" },
+];
+const FEEDBACK_DEFAULT = "resolved";
+
+function renderFeedback(m) {
+  const chosen = m.feedback && m.feedback.rating;
+  const current = chosen || FEEDBACK_DEFAULT;
+  const wrap = chatEl("div", "chat-feedback");
+  wrap.setAttribute("role", "group");
+  wrap.setAttribute("aria-label", "How helpful was this answer?");
+  wrap.appendChild(chatEl("span", "chat-feedback-q", "How helpful was this?"));
+  const opts = chatEl("div", "chat-feedback-opts");
+  FEEDBACK_LEVELS.forEach(lv => {
+    const b = chatEl("button", `chat-feedback-opt fb-${lv.key}${lv.key === current ? " selected" : ""}`);
+    b.type = "button";
+    b.textContent = lv.label;
+    b.setAttribute("aria-pressed", lv.key === current ? "true" : "false");
+    b.disabled = !!m._feedbackSaving;
+    b.onclick = () => rateAnswer(m, lv.key);
+    opts.appendChild(b);
+  });
+  wrap.appendChild(opts);
+  const state = m._feedbackError
+    ? `<span class="chat-feedback-state error">${escapeHtml(m._feedbackError)}</span>`
+    : (chosen
+        ? `<span class="chat-feedback-state">Saved</span>`
+        : `<span class="chat-feedback-state muted" title="Counted as resolved unless you pick another option">Default</span>`);
+  wrap.insertAdjacentHTML("beforeend", state);
+  return wrap;
+}
+
+async function rateAnswer(m, rating) {
+  if (!CHAT.chatId || !m.turn_id || m._feedbackSaving) return;
+  const before = m.feedback;
+  m.feedback = { rating };                 // optimistic -- the click shows at once
+  m._feedbackSaving = true;
+  m._feedbackError = null;
+  renderTranscript();
+  let res;
+  try {
+    res = await api(`/api/chats/${encodeURIComponent(CHAT.chatId)}/feedback`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ turn_id: m.turn_id, rating }),
+    });
+  } catch (e) { res = null; }
+  m._feedbackSaving = false;
+  if (!res || !res.ok) {
+    m.feedback = before;
+    m._feedbackError = res ? await errorText(res) : "Could not save your rating.";
+  }
+  renderTranscript();
 }
 
 // ---------- tool-call visibility ----------
@@ -1212,6 +1279,8 @@ function handleFrame(frame, assistant) {
       break;
     case "done":
       if (CHAT.meta) { CHAT.meta.title = payload.title; CHAT.meta.total_cost = payload.total_cost; }
+      // An answer the user can rate. Absent for a parked confirm or an error.
+      if (payload.turn_id) assistant.turn_id = payload.turn_id;
       break;
   }
   renderTranscript();

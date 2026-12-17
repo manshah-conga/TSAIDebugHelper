@@ -35,6 +35,7 @@ text addressed at the model.
 """
 import asyncio
 import json
+import secrets
 import os
 import time
 from typing import AsyncIterator
@@ -564,6 +565,11 @@ async def run_turn(ident, chat_id, user_text, org_id, org_label, model,
     username = ident["username"]
     confirmed = set(confirmed_tool_ids or [])
     started = time.monotonic()
+    # Identifies the answer this turn produces, so the user can rate it
+    # (app/feedback.py) and the rating can be joined to this turn's usage
+    # record. Set on the usage record only when an answer was actually given.
+    turn_id = secrets.token_hex(8)
+    answered = False
 
     def elapsed_ms():
         return int((time.monotonic() - started) * 1000)
@@ -780,7 +786,9 @@ async def run_turn(ident, chat_id, user_text, org_id, org_label, model,
                                    "models are the usual cause; switch model if it repeats.",
                     })
 
-            entry = {"role": "assistant", "content": assistant_text, "at": iso_now()}
+            entry = {"role": "assistant", "content": assistant_text, "at": iso_now(),
+                     "turn_id": turn_id, "org_id": org_id}
+            answered = True
             if reasoning_text:
                 entry["reasoning"] = reasoning_text
             if final_usage:
@@ -953,7 +961,8 @@ async def run_turn(ident, chat_id, user_text, org_id, org_label, model,
         if not closing:
             yield sse("token", {"text": text})
         entry = {"role": "assistant", "content": text, "at": iso_now(),
-                 "hit_round_limit": True}
+                 "hit_round_limit": True, "turn_id": turn_id, "org_id": org_id}
+        answered = True
         if final_usage:
             entry["usage"] = final_usage
             yield sse("usage", final_usage)
@@ -986,7 +995,8 @@ async def run_turn(ident, chat_id, user_text, org_id, org_label, model,
         username, chat_id=chat_id, org_id=org_id, model=model,
         provider=creds.get("provider"), source=creds.get("source"),
         usage=final_usage, tool_calls=tool_calls_made, tool_rounds=rounds_used,
-        duration_ms=elapsed_ms(), ok=turn_error is None, error_code=turn_error)
+        duration_ms=elapsed_ms(), ok=turn_error is None, error_code=turn_error,
+        turn_id=turn_id if (answered and turn_error is None) else None)
 
     if used_text_tool_calls:
         yield sse("notice", {
@@ -1000,7 +1010,10 @@ async def run_turn(ident, chat_id, user_text, org_id, org_label, model,
     yield sse("done", {"chat_id": chat_id, "title": meta.get("title"),
                        "total_cost": meta.get("total_cost"),
                        "total_tokens": meta.get("total_tokens"),
-                       "tool_rounds": rounds_used})
+                       "tool_rounds": rounds_used,
+                       # Present only when this turn ended in an answer the
+                       # user can rate (not a parked confirm, not an error).
+                       "turn_id": turn_id if (answered and turn_error is None) else None})
 
 
 def _session_token(ident):

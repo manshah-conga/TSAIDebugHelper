@@ -100,6 +100,19 @@ def limits_path():
     return os.path.join(DATA_ROOT, "auth", "limits.json")
 
 
+def feedback_path():
+    """Answer-helpfulness ratings (app/feedback.py), keyed by turn id.
+    Late-bound like `limits_path`, so a test that repoints DATA_ROOT gets this
+    moved with it."""
+    return os.path.join(DATA_ROOT, "feedback", "ratings.json")
+
+
+def managers_path():
+    """The admin-maintained list of managers users can be mapped to
+    (app/managers.py). App-access data, like users.json -- nothing from an org."""
+    return os.path.join(DATA_ROOT, "auth", "managers.json")
+
+
 def load_limits():
     return read_json(limits_path(), {})
 

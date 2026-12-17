@@ -69,7 +69,7 @@ def _day_path(day):
 
 def record_turn(username, *, chat_id=None, org_id=None, model=None, provider=None,
                 source=None, usage=None, tool_calls=0, tool_rounds=0,
-                duration_ms=None, ok=True, error_code=None):
+                duration_ms=None, ok=True, error_code=None, turn_id=None):
     """Write one usage record. Never raises.
 
     Called at the end of every chat turn, from inside the SSE generator. That
@@ -106,6 +106,9 @@ def record_turn(username, *, chat_id=None, org_id=None, model=None, provider=Non
             "duration_ms": _int(duration_ms),
             "ok": bool(ok),
             "error_code": error_code,
+            # Joins this turn to its helpfulness rating (app/feedback.py).
+            # Only set when the turn ended in an answer the user could rate.
+            "turn_id": turn_id,
         }
         storage.append_jsonl(_day_path(now.date()), record)
         return record

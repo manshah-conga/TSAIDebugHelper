@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>TS Intelligent Debug Helper</title>
-<link rel="stylesheet" href="/static/style.css?v=36">
+<link rel="stylesheet" href="/static/style.css?v=37">
 </head>
 <body>
 
@@ -530,9 +530,13 @@
                 <option value="365">Last 12 months</option>
               </select>
             </div>
+            <div id="execTeamWrap" style="display:none;">
+              <label for="execTeam">Team</label>
+              <select id="execTeam" onchange="execTeamChanged()"><option value="">All teams</option></select>
+            </div>
             <div data-admin-only>
               <label for="execUser">Account</label>
-              <select id="execUser" onchange="loadExecSummary()"><option value="">Everyone</option></select>
+              <select id="execUser" onchange="execUserChanged()"><option value="">Everyone</option></select>
             </div>
             <button class="secondary" onclick="loadExecSummary()">Refresh</button>
             <button class="secondary" onclick="copyExecSummary()" title="Plain text, ready to paste into Teams or an email">Copy summary</button>
@@ -567,6 +571,25 @@
         </div>
       </div>
 
+      <div class="card" id="execFeedbackCard">
+        <div class="act-head">
+          <h2>Answer feedback</h2>
+          <span class="muted" id="execFeedbackSub"></span>
+        </div>
+        <div id="execFeedback"></div>
+      </div>
+
+      <div class="card" id="execTeamsCard" style="display:none;">
+        <h2>By manager</h2>
+        <p class="muted">Each manager's team for the period. Team size is the current mapping (set in the
+          Admin tab). Click a row to narrow the whole summary to that team.</p>
+        <div class="table-scroll"><table><thead><tr><th>Manager</th><th class="num">Team</th>
+          <th class="num">Active</th><th class="num">Questions</th><th class="num">Tokens</th>
+          <th class="num">Actions</th><th class="num">Incid.</th><th class="num">Rated</th>
+          <th>Helpful / partial / not</th><th class="num">Helpful</th></tr></thead>
+          <tbody id="execTeams"></tbody></table></div>
+      </div>
+
       <div class="card">
         <h2>This period vs. the last</h2>
         <div id="execCompare"></div>
@@ -589,13 +612,13 @@
         </div>
       </div>
 
-      <div class="card" data-admin-only id="execPeopleCard">
-        <h2>Top people</h2>
-        <p class="muted">Ranked by AI questions plus actions. Click a row to narrow the summary to that account.</p>
+      <div class="card" id="execPeopleCard" style="display:none;">
+        <h2 id="execPeopleTitle">Top people</h2>
+        <p class="muted" id="execPeopleSub">Ranked by AI questions plus actions. Click a row to narrow the summary to that account.</p>
         <div class="table-scroll">
-        <table><thead><tr><th>User</th><th class="num">Questions</th><th class="num">Tokens</th>
+        <table><thead><tr><th>User</th><th>Manager</th><th class="num">Questions</th><th class="num">Tokens</th>
           <th class="num">Actions</th><th class="num">Logs</th><th class="num">Incid.</th>
-          <th class="num">Days active</th><th>Channels</th></tr></thead>
+          <th class="num">Days active</th><th class="num">Helpful</th><th>Channels</th></tr></thead>
           <tbody id="execPeople"></tbody></table></div>
       </div>
     </div>
@@ -867,12 +890,31 @@
     </div>
 
     <div class="card">
+      <h2>Managers</h2>
+      <p class="muted">The people users report to, so the executive summary can be read one team at a time.
+        Assign each user a manager in the table below. Linking a manager to an existing account lets that
+        person open the executive summary for <b>their own team only</b>; leave it blank if they don't sign in here.</p>
+      <div class="mgr-form">
+        <div><label for="mgrName">Name</label><input id="mgrName" placeholder="Jane Smith"></div>
+        <div><label for="mgrEmail">Email <span class="muted">(optional)</span></label><input id="mgrEmail" placeholder="jsmith@conga.com"></div>
+        <div><label for="mgrUser">Linked account <span class="muted">(optional)</span></label>
+          <select id="mgrUser"><option value="">&mdash; none &mdash;</option></select></div>
+        <div><button class="primary" onclick="createManager()">Add manager</button></div>
+      </div>
+      <div id="mgrStatus" class="status-line"></div>
+      <table>
+        <thead><tr><th>Manager</th><th>Email</th><th>Linked account</th><th class="num">Team</th><th>Actions</th></tr></thead>
+        <tbody id="managersTable"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
       <h2>Users</h2>
       <p class="muted"><b>Verified</b> is a quota decision, not a permission one: verifying an
         account moves it to the higher tier and grants it nothing else. Self-registered accounts
         start unverified. A per-user limit overrides the tier for that account only.</p>
       <table>
-        <thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Source</th><th>Verified</th>
+        <thead><tr><th>Username</th><th>Role</th><th>Manager</th><th>Status</th><th>Source</th><th>Verified</th>
           <th>Quota</th><th>Created</th><th>Actions</th></tr></thead>
         <tbody id="usersTable"></tbody>
       </table>
@@ -889,13 +931,13 @@
 </aside>
 
 </div>
-<script src="/static/app.js?v=36"></script>
-<script src="/static/chat.js?v=36"></script>
-<script src="/static/activity.js?v=36"></script>
+<script src="/static/app.js?v=37"></script>
+<script src="/static/chat.js?v=37"></script>
+<script src="/static/activity.js?v=37"></script>
 <!-- Home page + command palette, then onboarding/help. Both are optional
      layers over app.js: every call into them from app.js is guarded, so a
      cached page that loads without them still works. -->
-<script src="/static/home.js?v=36"></script>
-<script src="/static/guide.js?v=36"></script>
+<script src="/static/home.js?v=37"></script>
+<script src="/static/guide.js?v=37"></script>
 </body>
 </html>

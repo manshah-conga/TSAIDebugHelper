@@ -1156,6 +1156,32 @@ therefore carries `cost_available`, and the UI shows an em dash rather than a
 confident `$0.00` that an admin would reasonably read as "free". Token counts
 are reported by both, so they are the number to plan against on Azure.
 
+### Answer feedback and team views
+
+Every finished in-app answer has a four-level control under it: **Not helpful**,
+**Provided guidance or direction**, **Partially resolved the issue**, **Resolved the
+issue**. "Resolved the issue" is pre-selected; the user changes it if it didn't.
+A rating can be changed later (last choice wins) and shows again when the
+conversation is reopened. Only the level, who rated, the chat and the org are
+stored (`data/feedback/ratings.json`) -- no question or answer text.
+
+The executive summary (Usage tab) adds an **Answer feedback** card: the three-way
+rollup (helpful = resolved; partially helpful = partially resolved or guidance;
+not helpful), each of the four levels with how many people chose it, and how
+many answers were left on the default versus rated by choice. An unrated
+answer counts as resolved, so the "chosen" figure is the one to trust when most
+ratings are defaults. Answers from before this feature existed are not counted.
+
+**Managers.** In the Admin tab, an admin adds managers (name, optional email,
+optional linked account) and sets each user's manager from the Users table.
+Account creation is unchanged -- new accounts have no manager until an admin
+assigns one. Only admins can add, edit, link or remove managers, or change who
+reports to whom; removing a manager unassigns their team. The executive summary
+then gets a **Team** picker and a **By manager** table; picking a team narrows
+every figure to those people and lists every team member, including anyone
+inactive. A manager linked to an account can open the summary for **their own
+team only**, even without the admin role; nobody else gets a team view.
+
 ### Activity analytics (every channel, not just the LLM)
 
 The token ledger only sees the in-app chat. Someone who drives the tools from

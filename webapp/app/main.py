@@ -41,6 +41,8 @@ from . import llm_config
 from . import usage as usage_ledger
 from . import activity
 from . import usage_summary
+from . import feedback as feedback_mod
+from . import managers as managers_mod
 from . import guide as guide_mod
 from . import kb_lookup
 from . import desktop_ext
@@ -282,7 +284,7 @@ def change_own_password(req: ChangePasswordRequest, ident=Depends(auth.require_r
 # after an update a browser can be running new UI against an old server that
 # silently ignores the new fields (log tags were dropped exactly this way).
 # The page compares the two and tells the person to restart the server.
-APP_BUILD = 36
+APP_BUILD = 37
 
 
 @app.get("/api/build")
@@ -484,7 +486,76 @@ def admin_delete_user(username: str, request: Request):
     activity.forget_user(username)
     storage.forget_guide(username)
     congaroo._forget_tokens(username)
+    feedback_mod.forget_user(username)
+    managers_mod.forget_user(username)
     return {"ok": True}
+
+
+# ---------- admin: managers (app/managers.py) ----------
+#
+# The list people are mapped to so the executive summary can be read one
+# team at a time. Admin-only, every route: nobody else may add, rename, link
+# or remove a manager, or decide who reports to whom.
+
+class ManagerRequest(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
+    # An existing account to link, so that person can open their own team's
+    # summary. Optional; most managers never sign in here.
+    username: Optional[str] = None
+
+
+class UserManagerRequest(BaseModel):
+    manager_id: Optional[str] = None      # null clears the mapping
+
+
+@app.get("/api/admin/managers", dependencies=Dep_admin)
+def admin_list_managers():
+    return {"managers": managers_mod.with_teams()}
+
+
+@app.post("/api/admin/managers", dependencies=Dep_admin)
+def admin_create_manager(req: ManagerRequest, request: Request):
+    ident = auth.current_identity(request)
+    try:
+        return managers_mod.create(req.name, email=req.email, username=req.username,
+                                   by=ident["username"])
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.patch("/api/admin/managers/{manager_id}", dependencies=Dep_admin)
+def admin_update_manager(manager_id: str, req: ManagerRequest, request: Request):
+    ident = auth.current_identity(request)
+    sent = getattr(req, "model_fields_set", None) or getattr(req, "__fields_set__", set())
+    try:
+        return managers_mod.update(manager_id, name=req.name, email=req.email,
+                                   username=req.username, by=ident["username"],
+                                   fields=tuple(sent))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except LookupError:
+        raise HTTPException(404, "No such manager.")
+
+
+@app.delete("/api/admin/managers/{manager_id}", dependencies=Dep_admin)
+def admin_delete_manager(manager_id: str):
+    try:
+        managers_mod.delete(manager_id)
+    except LookupError:
+        raise HTTPException(404, "No such manager.")
+    return {"ok": True}
+
+
+@app.patch("/api/admin/users/{username}/manager", dependencies=Dep_admin)
+def admin_set_user_manager(username: str, req: UserManagerRequest):
+    mid = (req.manager_id or "").strip() or None
+    if mid and not managers_mod.get(mid):
+        raise HTTPException(400, "No such manager -- add them under Managers first.")
+    try:
+        return auth.set_manager(username, mid)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 # ---------- API tokens (for the MCP server) ----------
@@ -1568,21 +1639,76 @@ def my_usage(days: int = usage_ledger.DEFAULT_DAYS, ident=Depends(auth.require_r
 
 @app.get("/api/usage/summary", dependencies=Dep_reader)
 def usage_summary_view(days: int = usage_summary.DEFAULT_DAYS, username: Optional[str] = None,
+                       manager_id: Optional[str] = None,
                        ident=Depends(auth.require_reader)):
     """The Usage tab's executive summary: questions, tokens, orgs, people,
-    incidents and logs for the period, beside the period before it.
+    incidents, logs and answer feedback for the period, beside the period
+    before it.
 
-    One route for every role. An admin sees everyone (or one account via
-    `username`); anyone else is pinned to themselves and the orgs they can
-    see, whatever `username` they pass -- so the same screen works for both
-    without a second, admin-only endpoint to keep in step."""
-    if ident["role"] == "admin":
-        return usage_summary.summary(days=days, username=username or None,
-                                     registry=storage.load_registry(),
-                                     users=auth.list_users(), include_people=not username)
-    return usage_summary.summary(days=days, username=ident["username"],
-                                 registry=org_access.visible_orgs(ident),
-                                 users=None, include_people=False)
+    One route for every role. An admin sees everyone, one account via
+    `username`, or one manager's team via `manager_id`. A non-admin linked
+    to a manager entry may ask for that team (and only that team); anyone
+    else is pinned to themselves and the orgs they can see, whatever they
+    pass -- so the same screen works for all of them without a second,
+    admin-only endpoint to keep in step.
+
+    `teams` in the response lists the teams the caller may pick from, so
+    the UI can show a team picker to exactly the people allowed one."""
+    is_admin = ident["role"] == "admin"
+    all_teams = managers_mod.with_teams()
+    allowed = all_teams if is_admin else [
+        t for t in all_teams if t.get("username") == ident["username"]]
+    teams = [{"id": t["id"], "name": t["name"], "team_size": t["team_size"]} for t in allowed]
+
+    team = None
+    if manager_id:
+        t = next((t for t in allowed if t["id"] == manager_id), None)
+        if not t:
+            raise HTTPException(403 if not is_admin else 404,
+                                "You can only view your own team." if not is_admin else "No such manager.")
+        team = {"id": t["id"], "name": t["name"], "members": t["team"]}
+
+    if is_admin:
+        users = auth.list_users()
+        if team:
+            out = usage_summary.summary(days=days, registry=storage.load_registry(), users=users,
+                                        include_people=True, team=team, managers=all_teams)
+        else:
+            out = usage_summary.summary(days=days, username=username or None,
+                                        registry=storage.load_registry(), users=users,
+                                        include_people=not username,
+                                        managers=None if username else all_teams)
+    elif team:
+        users = auth.list_users()
+        out = usage_summary.summary(days=days, registry=org_access.visible_orgs(ident),
+                                    users=users, include_people=True, team=team,
+                                    managers=allowed, restrict_orgs=True)
+    else:
+        out = usage_summary.summary(days=days, username=ident["username"],
+                                    registry=org_access.visible_orgs(ident),
+                                    users=None, include_people=False)
+    out["teams"] = teams
+    return out
+
+
+# ---------- answer feedback (app/feedback.py) ----------
+
+class FeedbackRequest(BaseModel):
+    turn_id: str
+    rating: str
+
+
+@app.post("/api/chats/{chat_id}/feedback", dependencies=Dep_reader)
+def rate_answer(chat_id: str, req: FeedbackRequest, ident=Depends(auth.require_reader)):
+    """Rate one answer in one of your own conversations. Only the owner can:
+    the lookup is inside the caller's own chat directory, so somebody else's
+    chat id is simply not found."""
+    try:
+        return feedback_mod.set_rating(ident["username"], chat_id, req.turn_id, req.rating)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except LookupError as e:
+        raise HTTPException(404, str(e).capitalize() + ".")
 
 
 # ---------- activity analytics (app/activity.py) ----------

@@ -2056,3 +2056,59 @@ button.secondary.danger-outline:hover { background: var(--conga-color-status-err
   .exec-kpi { padding: var(--conga-space-3) var(--conga-space-4); }
   .exec-kpi-value { font-size: 24px; }
 }
+
+/* ---------- answer feedback (chat.js renderFeedback) ---------- */
+.chat-feedback {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--conga-color-border);
+}
+.chat-feedback-q { font-size: var(--conga-font-size-xs); color: var(--conga-color-text-muted); }
+.chat-feedback-opts { display: flex; flex-wrap: wrap; gap: 4px; }
+.chat-feedback-opt {
+  margin: 0; padding: 3px 9px; border-radius: var(--conga-radius-pill);
+  border: 1px solid var(--conga-color-border); background: var(--conga-color-surface);
+  color: var(--conga-color-text-muted); font-size: var(--conga-font-size-xs); cursor: pointer;
+  line-height: 1.4;
+}
+.chat-feedback-opt:hover:not(:disabled) { border-color: var(--conga-color-border-strong); color: var(--conga-color-text); }
+.chat-feedback-opt:focus-visible { outline: 2px solid var(--conga-color-brand); outline-offset: 1px; }
+.chat-feedback-opt.selected { font-weight: var(--conga-font-weight-medium); }
+.chat-feedback-opt.selected.fb-resolved { background: var(--conga-color-status-success-surface); color: var(--conga-color-status-success); border-color: var(--conga-color-status-success-border); }
+.chat-feedback-opt.selected.fb-partial,
+.chat-feedback-opt.selected.fb-guidance { background: var(--conga-color-status-warning-surface); color: var(--conga-color-status-warning); border-color: var(--conga-color-status-warning-border); }
+.chat-feedback-opt.selected.fb-not_helpful { background: var(--conga-color-status-error-surface); color: var(--conga-color-status-error); border-color: var(--conga-color-status-error-border); }
+.chat-feedback-opt:disabled { cursor: progress; opacity: .7; }
+.chat-feedback-state { font-size: var(--conga-font-size-xs); color: var(--conga-color-status-success); }
+.chat-feedback-state.muted { color: var(--conga-color-text-muted); }
+.chat-feedback-state.error { color: var(--conga-color-status-error); }
+
+/* ---------- executive summary: feedback + teams ---------- */
+.exec-fb-buckets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--conga-space-3); margin-bottom: var(--conga-space-4); }
+.exec-fb-bucket {
+  border: 1px solid var(--conga-color-border); border-radius: var(--conga-radius-md);
+  padding: var(--conga-space-3) var(--conga-space-4); border-left-width: 4px;
+}
+.exec-fb-bucket.helpful { border-left-color: var(--conga-color-status-success); }
+.exec-fb-bucket.partial { border-left-color: var(--conga-color-status-warning); }
+.exec-fb-bucket.not_helpful { border-left-color: var(--conga-color-status-error); }
+.exec-fb-bucket .v { font-size: 22px; font-weight: var(--conga-font-weight-bold); font-variant-numeric: tabular-nums; }
+.exec-fb-bucket .l { font-size: var(--conga-font-size-xs); color: var(--conga-color-text-muted); }
+.exec-fb-row { display: grid; grid-template-columns: minmax(150px, 38%) 1fr 150px; gap: var(--conga-space-3); align-items: center; margin: 7px 0; }
+.exec-fb-row .ladder-fill.fb-resolved { background: var(--conga-color-status-success); }
+.exec-fb-row .ladder-fill.fb-partial, .exec-fb-row .ladder-fill.fb-guidance { background: var(--conga-color-status-warning); }
+.exec-fb-row .ladder-fill.fb-not_helpful { background: var(--conga-color-status-error); }
+.exec-fb-split { display: inline-flex; height: 8px; width: 90px; border-radius: 4px; overflow: hidden; background: var(--conga-color-surface-subtle); vertical-align: middle; }
+.exec-fb-split i { display: block; height: 100%; }
+.exec-fb-split i.helpful { background: var(--conga-color-status-success); }
+.exec-fb-split i.partial { background: var(--conga-color-status-warning); }
+.exec-fb-split i.not_helpful { background: var(--conga-color-status-error); }
+@media (max-width: 900px) {
+  .exec-fb-buckets { grid-template-columns: minmax(0, 1fr); }
+  .exec-fb-row { grid-template-columns: minmax(0, 1fr) 70px; }
+  .exec-fb-row .ladder-track { display: none; }
+}
+.mgr-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: var(--conga-space-3); align-items: end; }
+.mgr-form > div > input, .mgr-form > div > select { width: 100%; }
+.mgr-form button { margin: 0; }
+.user-mgr-select { max-width: 180px; }
+@media (max-width: 900px) { .mgr-form { grid-template-columns: minmax(0, 1fr); } }

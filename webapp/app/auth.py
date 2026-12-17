@@ -117,7 +117,10 @@ def list_users():
             "verified": bool(d.get("verified")),
             "verified_by": d.get("verified_by"),
             "verified_at": d.get("verified_at"),
-            "limits": d.get("limits") or None}
+            "limits": d.get("limits") or None,
+            # Who this person reports to (app/managers.py); set by an admin
+            # after the account exists, never at creation.
+            "manager_id": d.get("manager_id") or None}
         for u, d in users.items()
     }
 
@@ -286,6 +289,21 @@ def set_user_limits(username, override):
 
     _update_user(username, _apply)
     return {"username": username, "limits": cleaned}
+
+
+def set_manager(username, manager_id):
+    """Map an account to a manager, or clear the mapping with None.
+
+    The caller validates that the manager exists (main.py) -- this module
+    does not import managers, which would make the two modules circular."""
+    def _apply(u):
+        if manager_id:
+            u["manager_id"] = manager_id
+        else:
+            u.pop("manager_id", None)
+
+    _update_user(username, _apply)
+    return {"username": username, "manager_id": manager_id or None}
 
 
 def reset_password(username, new_password):

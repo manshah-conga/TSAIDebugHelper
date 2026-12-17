@@ -29,6 +29,8 @@ const read = f => fs.readFileSync(path.join(STATIC, f), "utf8");
 const FIXTURE = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "activity_report.json"), "utf8"));
 // Written by tests/test_usage_summary.py from the real /api/usage/summary payload.
 const SUMMARY = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "usage_summary.json"), "utf8"));
+// Written by tests/test_feedback_and_managers.py: answer feedback + managers.
+const TEAM = JSON.parse(fs.readFileSync(path.join(__dirname, "fixtures", "usage_summary_team.json"), "utf8"));
 
 const dom = new JSDOM(read("index.html"), { runScripts: "outside-only", url: "http://localhost/" });
 const { window } = dom;
@@ -42,9 +44,13 @@ window.fetch = async (url, opts = {}) => {
   if (url.startsWith("/api/activity/events")) { posted.push(JSON.parse(opts.body)); json = { accepted: 1 }; }
   else if (url.startsWith("/api/activity/me")) json = FIXTURE.me;
   else if (url.startsWith("/api/usage/summary")) {
-    json = url.includes("username=") ? SUMMARY.admin_user
+    if (window.__summaryAs === "team") json = url.includes("manager_id=") ? TEAM.team : TEAM.admin;
+    else if (window.__summaryAs === "manager") json = url.includes("manager_id=") ? TEAM.manager
+                                                   : { ...SUMMARY.user, teams: TEAM.manager.teams };
+    else json = url.includes("username=") ? SUMMARY.admin_user
          : (window.__summaryAs === "user" ? SUMMARY.user : SUMMARY.admin);
   }
+  else if (url.includes("/feedback")) { window.__feedbackPost = JSON.parse(opts.body); json = { ok: true }; }
   else if (url.startsWith("/api/admin/activity")) json = FIXTURE.admin;
   else if (url.startsWith("/api/admin/users")) json = { dana: {}, sam: {}, priya: {} };
   else if (url.startsWith("/api/usage/me")) json = { totals: {}, by_day: [], quota: { unlimited: true } };
@@ -63,6 +69,7 @@ window.__posted = posted;
 window.__requested = requested;
 window.__FIXTURE = FIXTURE;
 window.__SUMMARY = SUMMARY;
+window.__TEAM = TEAM;
 window.navigator.clipboard = { writeText: async t => { window.__copied = t; } };
 
 const CHECKS = `
@@ -191,6 +198,76 @@ const FIXTURE = window.__FIXTURE;
   check("writer: people table hidden", $("execPeopleCard").style.display === "none");
   check("writer never asked for another account",
         !window.__requested.filter(u => u.startsWith("/api/usage/summary")).slice(-1)[0].includes("username="));
+
+  log("\\n-- executive summary: feedback + teams (admin) --");
+  const T = window.__TEAM;
+  window.__summaryAs = "team";
+  CURRENT_USER = { username: "admin", role: "admin" };
+  applyRole();
+  $("execUser").value = "";
+  await loadExecSummary();
+  await tick(5);
+  const fbHtml = $("execFeedback").innerHTML;
+  check("feedback card: three buckets", (fbHtml.match(/exec-fb-bucket /g) || []).length === 3);
+  check("feedback card: four levels", (fbHtml.match(/exec-fb-row/g) || []).length === 4
+        && fbHtml.includes("Provided guidance or direction") && fbHtml.includes("Resolved the issue"));
+  check("feedback card: default vs chosen is spelled out", $("execFeedback").textContent.includes("left on the default"));
+  check("helpful tile", $("execKpis").innerHTML.includes("Answers rated helpful")
+        && $("execKpis").innerHTML.includes(T.admin.current.helpful_rate + "%"));
+  check("compare table has feedback rows", $("execCompare").textContent.includes("Not helpful")
+        && $("execCompare").textContent.includes("Helpful rate"));
+  check("team picker shown with every team", $("execTeamWrap").style.display !== "none"
+        && $("execTeam").options.length === T.admin.teams.length + 1);
+  check("by-manager table visible", $("execTeamsCard").style.display !== "none"
+        && $("execTeams").querySelectorAll("tr").length === T.admin.by_manager.length);
+  check("people table has a Manager column", $("execPeople").textContent.includes("Jane Smith"));
+  $("execTeams").querySelector("tr[data-team]").click();
+  await tick(10);
+  check("clicking a manager narrows to the team", window.__requested.some(u => u.includes("manager_id="))
+        && $("execTitle").textContent.includes(T.team.scope));
+  check("team view: people table lists the team", $("execPeopleTitle").textContent.includes("Team members")
+        && $("execPeople").querySelectorAll("tr").length === T.team.top_users.length);
+  check("team view: by-manager hidden", $("execTeamsCard").style.display === "none");
+  await copyExecSummary();
+  check("copy includes answer feedback", (window.__copied || "").includes("Answer feedback")
+        && window.__copied.includes("Not helpful"));
+
+  log("\\n-- executive summary: a linked manager --");
+  window.__summaryAs = "manager";
+  CURRENT_USER = { username: "carol", role: "user" };
+  applyRole();
+  $("execTeam").value = "";
+  await loadExecSummary();
+  await tick(5);
+  check("linked manager sees a team picker", $("execTeamWrap").style.display !== "none"
+        && $("execTeam").options[0].textContent === "Just me");
+  $("execTeam").value = T.manager.team.id;
+  execTeamChanged();
+  await tick(10);
+  check("linked manager opens their team", $("execTitle").textContent.includes(T.manager.scope)
+        && $("execPeopleCard").style.display !== "none");
+  check("linked manager rows are not clickable", !$("execPeople").querySelector("tr[data-user]"));
+  window.__summaryAs = null;
+
+  log("\\n-- chat answer feedback --");
+  const ans = { role: "assistant", content: "x", turn_id: "t1" };
+  let fbEl = renderFeedback(ans);
+  check("four options under an answer", fbEl.querySelectorAll(".chat-feedback-opt").length === 4);
+  check("'Resolved the issue' selected by default",
+        fbEl.querySelector(".chat-feedback-opt.selected").textContent === "Resolved the issue"
+        && fbEl.textContent.includes("Default"));
+  CHAT.chatId = "c1";
+  await rateAnswer(ans, "partial");
+  check("rating posts turn id + level", window.__feedbackPost && window.__feedbackPost.turn_id === "t1"
+        && window.__feedbackPost.rating === "partial");
+  fbEl = renderFeedback(ans);
+  check("chosen level shows as selected and saved",
+        fbEl.querySelector(".chat-feedback-opt.selected").textContent === "Partially resolved the issue"
+        && fbEl.textContent.includes("Saved"));
+  check("no rating control on a message without a turn id",
+        !renderMessage({ role: "assistant", content: "y" }).querySelector(".chat-feedback"));
+  check("rating control rendered on a finished answer",
+        !!renderMessage(ans).querySelector(".chat-feedback"));
 
   log("\\n-- openUsagePane --");
   openUsagePane("tokens");

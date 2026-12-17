@@ -106,6 +106,15 @@ def test_confirm_runs_parked_call():
     check("'Go ahead.' not stored as a user message",
           not any(m.get("role") == "user" and m.get("content") == "Go ahead." for m in msgs))
 
+    # Answer feedback: a parked turn has nothing to rate; the answer does.
+    done1, done2 = events(f1, "done"), events(f2, "done")
+    check("parked turn offers no rating", done1 and done1[-1].get("turn_id") is None)
+    check("answered turn carries a turn id", done2 and done2[-1].get("turn_id"))
+    answer = [m for m in msgs if m.get("role") == "assistant" and m.get("turn_id")]
+    check("the stored answer carries the same turn id",
+          len(answer) == 1 and answer[0]["turn_id"] == done2[-1]["turn_id"]
+          and answer[0]["content"] == "Filed as INC-1.", str(answer))
+
 
 def test_unconfirmed_call_marked_not_run():
     EXECUTED.clear()

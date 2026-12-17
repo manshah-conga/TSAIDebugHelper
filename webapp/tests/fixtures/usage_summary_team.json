@@ -1,0 +1,1309 @@
+{
+ "admin": {
+  "days": 7,
+  "from": "2026-11-14",
+  "to": "2026-11-20",
+  "previous_from": "2026-11-07",
+  "previous_to": "2026-11-13",
+  "previous_has_data": false,
+  "scope": "all users",
+  "team": null,
+  "by_manager": [
+   {
+    "manager_id": "mgr_966543cb",
+    "manager": "Jane Smith",
+    "linked_username": "carol",
+    "team_size": 2,
+    "active": 1,
+    "questions": 5,
+    "tokens": 5000,
+    "actions": 8,
+    "incidents": 0,
+    "logs": 0,
+    "rated_answers": 3,
+    "explicit_ratings": 2,
+    "feedback_buckets": {
+     "helpful": 1,
+     "partial": 1,
+     "not_helpful": 1
+    },
+    "helpful_rate": 33.3,
+    "partial_rate": 33.3,
+    "not_helpful_rate": 33.3
+   },
+   {
+    "manager_id": "mgr_183d3a2d",
+    "manager": "Kim Lee",
+    "linked_username": null,
+    "team_size": 1,
+    "active": 1,
+    "questions": 1,
+    "tokens": 1000,
+    "actions": 2,
+    "incidents": 0,
+    "logs": 0,
+    "rated_answers": 1,
+    "explicit_ratings": 0,
+    "feedback_buckets": {
+     "helpful": 1,
+     "partial": 0,
+     "not_helpful": 0
+    },
+    "helpful_rate": 100.0,
+    "partial_rate": 0.0,
+    "not_helpful_rate": 0.0
+   },
+   {
+    "manager_id": null,
+    "manager": null,
+    "linked_username": null,
+    "team_size": 2,
+    "active": 2,
+    "questions": 0,
+    "tokens": 0,
+    "actions": 12,
+    "incidents": 0,
+    "logs": 0,
+    "rated_answers": 0,
+    "explicit_ratings": 0,
+    "feedback_buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    },
+    "helpful_rate": null,
+    "partial_rate": null,
+    "not_helpful_rate": null
+   }
+  ],
+  "feedback_levels": [
+   {
+    "key": "not_helpful",
+    "label": "Not helpful"
+   },
+   {
+    "key": "guidance",
+    "label": "Provided guidance or direction"
+   },
+   {
+    "key": "partial",
+    "label": "Partially resolved the issue"
+   },
+   {
+    "key": "resolved",
+    "label": "Resolved the issue"
+   }
+  ],
+  "feedback_default": "resolved",
+  "current": {
+   "questions": 6,
+   "failed_questions": 1,
+   "answer_rate": 83.3,
+   "tokens": 6000,
+   "prompt_tokens": 5400,
+   "completion_tokens": 600,
+   "avg_tokens_per_question": 1000,
+   "avg_answer_seconds": 2.0,
+   "chat_tool_calls": 0,
+   "cost": 0.0,
+   "cost_available": false,
+   "active_users": 4,
+   "active_days": 3,
+   "actions": 22,
+   "errors": 9,
+   "mcp_calls": 0,
+   "mcp_users": 0,
+   "kb_lookups": 0,
+   "logs_parsed": 0,
+   "exceptions_found": 0,
+   "incidents_filed": 0,
+   "resolutions": 0,
+   "orgs_worked_on": 1,
+   "accounts_worked_on": 1,
+   "orgs_connected": 0,
+   "org_refreshes": 0,
+   "new_users": 5,
+   "feedback": {
+    "rated": 4,
+    "explicit": 2,
+    "default": 2,
+    "raters": 1,
+    "levels": [
+     {
+      "key": "not_helpful",
+      "label": "Not helpful",
+      "count": 1,
+      "explicit": 1,
+      "users": 1,
+      "pct": 25.0
+     },
+     {
+      "key": "guidance",
+      "label": "Provided guidance or direction",
+      "count": 1,
+      "explicit": 1,
+      "users": 1,
+      "pct": 25.0
+     },
+     {
+      "key": "partial",
+      "label": "Partially resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": 0.0
+     },
+     {
+      "key": "resolved",
+      "label": "Resolved the issue",
+      "count": 2,
+      "explicit": 0,
+      "users": 0,
+      "pct": 50.0
+     }
+    ],
+    "buckets": {
+     "helpful": 2,
+     "partial": 1,
+     "not_helpful": 1
+    },
+    "helpful_rate": 50.0,
+    "partial_rate": 25.0,
+    "not_helpful_rate": 25.0,
+    "explicit_helpful_rate": 0.0
+   },
+   "rated_answers": 4,
+   "explicit_ratings": 2,
+   "helpful_answers": 2,
+   "partial_answers": 1,
+   "not_helpful_answers": 1,
+   "helpful_rate": 50.0,
+   "not_helpful_rate": 25.0
+  },
+  "previous": {
+   "questions": 0,
+   "failed_questions": 0,
+   "answer_rate": null,
+   "tokens": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "avg_tokens_per_question": 0,
+   "avg_answer_seconds": 0,
+   "chat_tool_calls": 0,
+   "cost": 0,
+   "cost_available": false,
+   "active_users": 0,
+   "active_days": 0,
+   "actions": 0,
+   "errors": 0,
+   "mcp_calls": 0,
+   "mcp_users": 0,
+   "kb_lookups": 0,
+   "logs_parsed": 0,
+   "exceptions_found": 0,
+   "incidents_filed": 0,
+   "resolutions": 0,
+   "orgs_worked_on": 0,
+   "accounts_worked_on": 0,
+   "orgs_connected": 0,
+   "org_refreshes": 0,
+   "new_users": 0,
+   "feedback": {
+    "rated": 0,
+    "explicit": 0,
+    "default": 0,
+    "raters": 0,
+    "levels": [
+     {
+      "key": "not_helpful",
+      "label": "Not helpful",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "guidance",
+      "label": "Provided guidance or direction",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "partial",
+      "label": "Partially resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "resolved",
+      "label": "Resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     }
+    ],
+    "buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    },
+    "helpful_rate": null,
+    "partial_rate": null,
+    "not_helpful_rate": null,
+    "explicit_helpful_rate": null
+   },
+   "rated_answers": 0,
+   "explicit_ratings": 0,
+   "helpful_answers": 0,
+   "partial_answers": 0,
+   "not_helpful_answers": 0,
+   "helpful_rate": null,
+   "not_helpful_rate": null
+  },
+  "inventory": {
+   "orgs_total": 1,
+   "accounts_total": 1,
+   "orgs_unassigned": 0,
+   "components_indexed": 0,
+   "users_total": 5,
+   "users_verified": 5
+  },
+  "trend": [
+   {
+    "date": "2026-11-14",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-15",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-16",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-17",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-18",
+    "questions": 1,
+    "tokens": 1000,
+    "actions": 0,
+    "users": [
+     "alice"
+    ],
+    "active_users": 1
+   },
+   {
+    "date": "2026-11-19",
+    "questions": 5,
+    "tokens": 5000,
+    "actions": 0,
+    "users": [
+     "dave",
+     "alice"
+    ],
+    "active_users": 2
+   },
+   {
+    "date": "2026-11-20",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 22,
+    "users": [
+     "alice",
+     "carol",
+     "dave",
+     "admin"
+    ],
+    "active_users": 4
+   }
+  ],
+  "channels": {
+   "web": 22
+  },
+  "channel_labels": {
+   "web": "Web UI",
+   "chat": "In-app AI chat",
+   "mcp-remote": "MCP (remote /mcp)",
+   "mcp-stdio": "MCP (local stdio)",
+   "api": "API token (script, or an older MCP copy)"
+  },
+  "top_orgs": [
+   {
+    "org_id": "00DORG1",
+    "org_name": "Acme Prod",
+    "account": "Acme",
+    "questions": 6,
+    "tokens": 6000,
+    "actions": 0,
+    "incidents": 0,
+    "users": 2
+   }
+  ],
+  "top_accounts": [
+   {
+    "account": "Acme",
+    "orgs": 1,
+    "questions": 6,
+    "tokens": 6000,
+    "actions": 0,
+    "incidents": 0
+   }
+  ],
+  "top_users": [
+   {
+    "username": "alice",
+    "questions": 5,
+    "tokens": 5000,
+    "actions": 8,
+    "incidents": 0,
+    "logs": 0,
+    "channels": [
+     "web"
+    ],
+    "days": [
+     "2026-11-20",
+     "2026-11-19",
+     "2026-11-18"
+    ],
+    "active_days": 3,
+    "manager_id": "mgr_966543cb",
+    "manager": "Jane Smith",
+    "rated_answers": 3,
+    "explicit_ratings": 2,
+    "helpful_rate": 33.3,
+    "feedback_buckets": {
+     "helpful": 1,
+     "partial": 1,
+     "not_helpful": 1
+    }
+   },
+   {
+    "username": "admin",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 11,
+    "incidents": 0,
+    "logs": 0,
+    "channels": [
+     "web"
+    ],
+    "days": [
+     "2026-11-20"
+    ],
+    "active_days": 1,
+    "manager_id": null,
+    "manager": null,
+    "rated_answers": 0,
+    "explicit_ratings": 0,
+    "helpful_rate": null,
+    "feedback_buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    }
+   },
+   {
+    "username": "dave",
+    "questions": 1,
+    "tokens": 1000,
+    "actions": 2,
+    "incidents": 0,
+    "logs": 0,
+    "channels": [
+     "web"
+    ],
+    "days": [
+     "2026-11-20",
+     "2026-11-19"
+    ],
+    "active_days": 2,
+    "manager_id": "mgr_183d3a2d",
+    "manager": "Kim Lee",
+    "rated_answers": 1,
+    "explicit_ratings": 0,
+    "helpful_rate": 100.0,
+    "feedback_buckets": {
+     "helpful": 1,
+     "partial": 0,
+     "not_helpful": 0
+    }
+   },
+   {
+    "username": "carol",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 1,
+    "incidents": 0,
+    "logs": 0,
+    "channels": [
+     "web"
+    ],
+    "days": [
+     "2026-11-20"
+    ],
+    "active_days": 1,
+    "manager_id": null,
+    "manager": null,
+    "rated_answers": 0,
+    "explicit_ratings": 0,
+    "helpful_rate": null,
+    "feedback_buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    }
+   }
+  ],
+  "top_features": [
+   {
+    "action": "chat.feedback",
+    "label": "Rated an answer",
+    "count": 6
+   },
+   {
+    "action": "admin.manager_create",
+    "label": "Added a manager",
+    "count": 6
+   },
+   {
+    "action": "admin.user_manager",
+    "label": "Set a user's manager",
+    "count": 5
+   },
+   {
+    "action": "admin.manager_update",
+    "label": "Edited a manager",
+    "count": 1
+   }
+  ],
+  "top_models": [
+   {
+    "model": "gpt-test",
+    "questions": 6,
+    "tokens": 6000
+   }
+  ],
+  "generated_at": "2026-11-20T18:17:58Z",
+  "teams": [
+   {
+    "id": "mgr_966543cb",
+    "name": "Jane Smith",
+    "team_size": 2
+   },
+   {
+    "id": "mgr_183d3a2d",
+    "name": "Kim Lee",
+    "team_size": 1
+   }
+  ]
+ },
+ "team": {
+  "days": 7,
+  "from": "2026-11-14",
+  "to": "2026-11-20",
+  "previous_from": "2026-11-07",
+  "previous_to": "2026-11-13",
+  "previous_has_data": false,
+  "scope": "Jane Smith's team",
+  "team": {
+   "id": "mgr_966543cb",
+   "name": "Jane Smith",
+   "size": 2
+  },
+  "by_manager": null,
+  "feedback_levels": [
+   {
+    "key": "not_helpful",
+    "label": "Not helpful"
+   },
+   {
+    "key": "guidance",
+    "label": "Provided guidance or direction"
+   },
+   {
+    "key": "partial",
+    "label": "Partially resolved the issue"
+   },
+   {
+    "key": "resolved",
+    "label": "Resolved the issue"
+   }
+  ],
+  "feedback_default": "resolved",
+  "current": {
+   "questions": 5,
+   "failed_questions": 1,
+   "answer_rate": 80.0,
+   "tokens": 5000,
+   "prompt_tokens": 4500,
+   "completion_tokens": 500,
+   "avg_tokens_per_question": 1000,
+   "avg_answer_seconds": 2.0,
+   "chat_tool_calls": 0,
+   "cost": 0.0,
+   "cost_available": false,
+   "active_users": 1,
+   "active_days": 3,
+   "actions": 8,
+   "errors": 4,
+   "mcp_calls": 0,
+   "mcp_users": 0,
+   "kb_lookups": 0,
+   "logs_parsed": 0,
+   "exceptions_found": 0,
+   "incidents_filed": 0,
+   "resolutions": 0,
+   "orgs_worked_on": 1,
+   "accounts_worked_on": 1,
+   "orgs_connected": 0,
+   "org_refreshes": 0,
+   "new_users": 2,
+   "feedback": {
+    "rated": 3,
+    "explicit": 2,
+    "default": 1,
+    "raters": 1,
+    "levels": [
+     {
+      "key": "not_helpful",
+      "label": "Not helpful",
+      "count": 1,
+      "explicit": 1,
+      "users": 1,
+      "pct": 33.3
+     },
+     {
+      "key": "guidance",
+      "label": "Provided guidance or direction",
+      "count": 1,
+      "explicit": 1,
+      "users": 1,
+      "pct": 33.3
+     },
+     {
+      "key": "partial",
+      "label": "Partially resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": 0.0
+     },
+     {
+      "key": "resolved",
+      "label": "Resolved the issue",
+      "count": 1,
+      "explicit": 0,
+      "users": 0,
+      "pct": 33.3
+     }
+    ],
+    "buckets": {
+     "helpful": 1,
+     "partial": 1,
+     "not_helpful": 1
+    },
+    "helpful_rate": 33.3,
+    "partial_rate": 33.3,
+    "not_helpful_rate": 33.3,
+    "explicit_helpful_rate": 0.0
+   },
+   "rated_answers": 3,
+   "explicit_ratings": 2,
+   "helpful_answers": 1,
+   "partial_answers": 1,
+   "not_helpful_answers": 1,
+   "helpful_rate": 33.3,
+   "not_helpful_rate": 33.3
+  },
+  "previous": {
+   "questions": 0,
+   "failed_questions": 0,
+   "answer_rate": null,
+   "tokens": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "avg_tokens_per_question": 0,
+   "avg_answer_seconds": 0,
+   "chat_tool_calls": 0,
+   "cost": 0,
+   "cost_available": false,
+   "active_users": 0,
+   "active_days": 0,
+   "actions": 0,
+   "errors": 0,
+   "mcp_calls": 0,
+   "mcp_users": 0,
+   "kb_lookups": 0,
+   "logs_parsed": 0,
+   "exceptions_found": 0,
+   "incidents_filed": 0,
+   "resolutions": 0,
+   "orgs_worked_on": 0,
+   "accounts_worked_on": 0,
+   "orgs_connected": 0,
+   "org_refreshes": 0,
+   "new_users": 0,
+   "feedback": {
+    "rated": 0,
+    "explicit": 0,
+    "default": 0,
+    "raters": 0,
+    "levels": [
+     {
+      "key": "not_helpful",
+      "label": "Not helpful",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "guidance",
+      "label": "Provided guidance or direction",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "partial",
+      "label": "Partially resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "resolved",
+      "label": "Resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     }
+    ],
+    "buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    },
+    "helpful_rate": null,
+    "partial_rate": null,
+    "not_helpful_rate": null,
+    "explicit_helpful_rate": null
+   },
+   "rated_answers": 0,
+   "explicit_ratings": 0,
+   "helpful_answers": 0,
+   "partial_answers": 0,
+   "not_helpful_answers": 0,
+   "helpful_rate": null,
+   "not_helpful_rate": null
+  },
+  "inventory": {
+   "orgs_total": 1,
+   "accounts_total": 1,
+   "orgs_unassigned": 0,
+   "components_indexed": 0,
+   "users_total": 2,
+   "users_verified": 2
+  },
+  "trend": [
+   {
+    "date": "2026-11-14",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-15",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-16",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-17",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-18",
+    "questions": 1,
+    "tokens": 1000,
+    "actions": 0,
+    "users": [
+     "alice"
+    ],
+    "active_users": 1
+   },
+   {
+    "date": "2026-11-19",
+    "questions": 4,
+    "tokens": 4000,
+    "actions": 0,
+    "users": [
+     "alice"
+    ],
+    "active_users": 1
+   },
+   {
+    "date": "2026-11-20",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 8,
+    "users": [
+     "alice"
+    ],
+    "active_users": 1
+   }
+  ],
+  "channels": {
+   "web": 8
+  },
+  "channel_labels": {
+   "web": "Web UI",
+   "chat": "In-app AI chat",
+   "mcp-remote": "MCP (remote /mcp)",
+   "mcp-stdio": "MCP (local stdio)",
+   "api": "API token (script, or an older MCP copy)"
+  },
+  "top_orgs": [
+   {
+    "org_id": "00DORG1",
+    "org_name": "Acme Prod",
+    "account": "Acme",
+    "questions": 5,
+    "tokens": 5000,
+    "actions": 0,
+    "incidents": 0,
+    "users": 1
+   }
+  ],
+  "top_accounts": [
+   {
+    "account": "Acme",
+    "orgs": 1,
+    "questions": 5,
+    "tokens": 5000,
+    "actions": 0,
+    "incidents": 0
+   }
+  ],
+  "top_users": [
+   {
+    "username": "alice",
+    "questions": 5,
+    "tokens": 5000,
+    "actions": 8,
+    "incidents": 0,
+    "logs": 0,
+    "channels": [
+     "web"
+    ],
+    "days": [
+     "2026-11-20",
+     "2026-11-19",
+     "2026-11-18"
+    ],
+    "active_days": 3,
+    "manager_id": "mgr_966543cb",
+    "manager": "Jane Smith",
+    "rated_answers": 3,
+    "explicit_ratings": 2,
+    "helpful_rate": 33.3,
+    "feedback_buckets": {
+     "helpful": 1,
+     "partial": 1,
+     "not_helpful": 1
+    }
+   },
+   {
+    "username": "bob",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "incidents": 0,
+    "logs": 0,
+    "channels": [],
+    "days": [],
+    "active_days": 0,
+    "manager_id": "mgr_966543cb",
+    "manager": "Jane Smith",
+    "rated_answers": 0,
+    "explicit_ratings": 0,
+    "helpful_rate": null,
+    "feedback_buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    }
+   }
+  ],
+  "top_features": [
+   {
+    "action": "chat.feedback",
+    "label": "Rated an answer",
+    "count": 5
+   },
+   {
+    "action": "admin.manager_create",
+    "label": "Added a manager",
+    "count": 1
+   },
+   {
+    "action": "admin.user_manager",
+    "label": "Set a user's manager",
+    "count": 1
+   }
+  ],
+  "top_models": [
+   {
+    "model": "gpt-test",
+    "questions": 5,
+    "tokens": 5000
+   }
+  ],
+  "generated_at": "2026-11-20T18:17:58Z",
+  "teams": [
+   {
+    "id": "mgr_966543cb",
+    "name": "Jane Smith",
+    "team_size": 2
+   },
+   {
+    "id": "mgr_183d3a2d",
+    "name": "Kim Lee",
+    "team_size": 1
+   }
+  ]
+ },
+ "manager": {
+  "days": 7,
+  "from": "2026-11-14",
+  "to": "2026-11-20",
+  "previous_from": "2026-11-07",
+  "previous_to": "2026-11-13",
+  "previous_has_data": false,
+  "scope": "Jane Smith's team",
+  "team": {
+   "id": "mgr_966543cb",
+   "name": "Jane Smith",
+   "size": 2
+  },
+  "by_manager": null,
+  "feedback_levels": [
+   {
+    "key": "not_helpful",
+    "label": "Not helpful"
+   },
+   {
+    "key": "guidance",
+    "label": "Provided guidance or direction"
+   },
+   {
+    "key": "partial",
+    "label": "Partially resolved the issue"
+   },
+   {
+    "key": "resolved",
+    "label": "Resolved the issue"
+   }
+  ],
+  "feedback_default": "resolved",
+  "current": {
+   "questions": 5,
+   "failed_questions": 1,
+   "answer_rate": 80.0,
+   "tokens": 5000,
+   "prompt_tokens": 4500,
+   "completion_tokens": 500,
+   "avg_tokens_per_question": 1000,
+   "avg_answer_seconds": 2.0,
+   "chat_tool_calls": 0,
+   "cost": 0.0,
+   "cost_available": false,
+   "active_users": 1,
+   "active_days": 3,
+   "actions": 8,
+   "errors": 4,
+   "mcp_calls": 0,
+   "mcp_users": 0,
+   "kb_lookups": 0,
+   "logs_parsed": 0,
+   "exceptions_found": 0,
+   "incidents_filed": 0,
+   "resolutions": 0,
+   "orgs_worked_on": 1,
+   "accounts_worked_on": 1,
+   "orgs_connected": 0,
+   "org_refreshes": 0,
+   "new_users": 2,
+   "feedback": {
+    "rated": 3,
+    "explicit": 2,
+    "default": 1,
+    "raters": 1,
+    "levels": [
+     {
+      "key": "not_helpful",
+      "label": "Not helpful",
+      "count": 1,
+      "explicit": 1,
+      "users": 1,
+      "pct": 33.3
+     },
+     {
+      "key": "guidance",
+      "label": "Provided guidance or direction",
+      "count": 1,
+      "explicit": 1,
+      "users": 1,
+      "pct": 33.3
+     },
+     {
+      "key": "partial",
+      "label": "Partially resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": 0.0
+     },
+     {
+      "key": "resolved",
+      "label": "Resolved the issue",
+      "count": 1,
+      "explicit": 0,
+      "users": 0,
+      "pct": 33.3
+     }
+    ],
+    "buckets": {
+     "helpful": 1,
+     "partial": 1,
+     "not_helpful": 1
+    },
+    "helpful_rate": 33.3,
+    "partial_rate": 33.3,
+    "not_helpful_rate": 33.3,
+    "explicit_helpful_rate": 0.0
+   },
+   "rated_answers": 3,
+   "explicit_ratings": 2,
+   "helpful_answers": 1,
+   "partial_answers": 1,
+   "not_helpful_answers": 1,
+   "helpful_rate": 33.3,
+   "not_helpful_rate": 33.3
+  },
+  "previous": {
+   "questions": 0,
+   "failed_questions": 0,
+   "answer_rate": null,
+   "tokens": 0,
+   "prompt_tokens": 0,
+   "completion_tokens": 0,
+   "avg_tokens_per_question": 0,
+   "avg_answer_seconds": 0,
+   "chat_tool_calls": 0,
+   "cost": 0,
+   "cost_available": false,
+   "active_users": 0,
+   "active_days": 0,
+   "actions": 0,
+   "errors": 0,
+   "mcp_calls": 0,
+   "mcp_users": 0,
+   "kb_lookups": 0,
+   "logs_parsed": 0,
+   "exceptions_found": 0,
+   "incidents_filed": 0,
+   "resolutions": 0,
+   "orgs_worked_on": 0,
+   "accounts_worked_on": 0,
+   "orgs_connected": 0,
+   "org_refreshes": 0,
+   "new_users": 0,
+   "feedback": {
+    "rated": 0,
+    "explicit": 0,
+    "default": 0,
+    "raters": 0,
+    "levels": [
+     {
+      "key": "not_helpful",
+      "label": "Not helpful",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "guidance",
+      "label": "Provided guidance or direction",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "partial",
+      "label": "Partially resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     },
+     {
+      "key": "resolved",
+      "label": "Resolved the issue",
+      "count": 0,
+      "explicit": 0,
+      "users": 0,
+      "pct": null
+     }
+    ],
+    "buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    },
+    "helpful_rate": null,
+    "partial_rate": null,
+    "not_helpful_rate": null,
+    "explicit_helpful_rate": null
+   },
+   "rated_answers": 0,
+   "explicit_ratings": 0,
+   "helpful_answers": 0,
+   "partial_answers": 0,
+   "not_helpful_answers": 0,
+   "helpful_rate": null,
+   "not_helpful_rate": null
+  },
+  "inventory": {
+   "orgs_total": 1,
+   "accounts_total": 1,
+   "orgs_unassigned": 0,
+   "components_indexed": 0,
+   "users_total": 2,
+   "users_verified": 2
+  },
+  "trend": [
+   {
+    "date": "2026-11-14",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-15",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-16",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-17",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "users": [],
+    "active_users": 0
+   },
+   {
+    "date": "2026-11-18",
+    "questions": 1,
+    "tokens": 1000,
+    "actions": 0,
+    "users": [
+     "alice"
+    ],
+    "active_users": 1
+   },
+   {
+    "date": "2026-11-19",
+    "questions": 4,
+    "tokens": 4000,
+    "actions": 0,
+    "users": [
+     "alice"
+    ],
+    "active_users": 1
+   },
+   {
+    "date": "2026-11-20",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 8,
+    "users": [
+     "alice"
+    ],
+    "active_users": 1
+   }
+  ],
+  "channels": {
+   "web": 8
+  },
+  "channel_labels": {
+   "web": "Web UI",
+   "chat": "In-app AI chat",
+   "mcp-remote": "MCP (remote /mcp)",
+   "mcp-stdio": "MCP (local stdio)",
+   "api": "API token (script, or an older MCP copy)"
+  },
+  "top_orgs": [
+   {
+    "org_id": "00DORG1",
+    "org_name": "Acme Prod",
+    "account": "Acme",
+    "questions": 5,
+    "tokens": 5000,
+    "actions": 0,
+    "incidents": 0,
+    "users": 1
+   }
+  ],
+  "top_accounts": [
+   {
+    "account": "Acme",
+    "orgs": 1,
+    "questions": 5,
+    "tokens": 5000,
+    "actions": 0,
+    "incidents": 0
+   }
+  ],
+  "top_users": [
+   {
+    "username": "alice",
+    "questions": 5,
+    "tokens": 5000,
+    "actions": 8,
+    "incidents": 0,
+    "logs": 0,
+    "channels": [
+     "web"
+    ],
+    "days": [
+     "2026-11-20",
+     "2026-11-19",
+     "2026-11-18"
+    ],
+    "active_days": 3,
+    "manager_id": "mgr_966543cb",
+    "manager": "Jane Smith",
+    "rated_answers": 3,
+    "explicit_ratings": 2,
+    "helpful_rate": 33.3,
+    "feedback_buckets": {
+     "helpful": 1,
+     "partial": 1,
+     "not_helpful": 1
+    }
+   },
+   {
+    "username": "bob",
+    "questions": 0,
+    "tokens": 0,
+    "actions": 0,
+    "incidents": 0,
+    "logs": 0,
+    "channels": [],
+    "days": [],
+    "active_days": 0,
+    "manager_id": "mgr_966543cb",
+    "manager": "Jane Smith",
+    "rated_answers": 0,
+    "explicit_ratings": 0,
+    "helpful_rate": null,
+    "feedback_buckets": {
+     "helpful": 0,
+     "partial": 0,
+     "not_helpful": 0
+    }
+   }
+  ],
+  "top_features": [
+   {
+    "action": "chat.feedback",
+    "label": "Rated an answer",
+    "count": 5
+   },
+   {
+    "action": "admin.manager_create",
+    "label": "Added a manager",
+    "count": 1
+   },
+   {
+    "action": "admin.user_manager",
+    "label": "Set a user's manager",
+    "count": 1
+   }
+  ],
+  "top_models": [
+   {
+    "model": "gpt-test",
+    "questions": 5,
+    "tokens": 5000
+   }
+  ],
+  "generated_at": "2026-11-20T18:17:58Z",
+  "teams": [
+   {
+    "id": "mgr_966543cb",
+    "name": "Jane Smith",
+    "team_size": 2
+   }
+  ]
+ }
+}

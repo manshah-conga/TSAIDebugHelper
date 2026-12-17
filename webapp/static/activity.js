@@ -507,9 +507,23 @@ function execRangeLabel(r) {
 }
 
 function execScope(r) {
+  if (r.team) return { self: false, team: true, label: r.scope };
   if (!execIsAdmin()) return { self: true, label: "you" };
   if (r.scope && r.scope !== "all users") return { self: true, label: r.scope };
   return { self: false, label: "all users" };
+}
+
+/** Change in a percentage, in points -- "+4 pts" reads better than "+5%"
+ *  of a rate. */
+function execPtsDelta(cur, prev, hasPrev) {
+  const flat = t => ({ html: `<span class="exec-delta flat">${t}</span>`, text: t });
+  if (!hasPrev || prev == null) return flat(hasPrev ? "no prior ratings" : "no prior data");
+  if (cur == null) return flat("no ratings");
+  const d = Math.round((cur - prev) * 10) / 10;
+  if (!d) return flat("no change");
+  const up = d > 0;
+  return { html: `<span class="exec-delta ${up ? "up good" : "down bad"}" title="Previous period: ${prev}%">${
+    up ? "&#9650;" : "&#9660;"} ${Math.abs(d)} pts</span>`, text: `${up ? "up" : "down"} ${Math.abs(d)} pts vs previous (${prev}%)` };
 }
 
 /** The tiles, as data, so the page and "Copy summary" say the same thing. */
@@ -523,6 +537,14 @@ function execTiles(r) {
   const tiles = [
     { key: "questions", label: "AI questions asked", value: actNum(c.questions), delta: d("questions"),
       note: c.failed_questions ? `${actNum(c.failed_questions)} failed` : (c.questions ? `${c.answer_rate}% answered` : "") },
+    (() => {
+      const fb = c.feedback || {};
+      return { key: "helpful", label: "Answers rated helpful",
+        value: fb.rated ? `${c.helpful_rate}%` : "-",
+        delta: execPtsDelta(c.helpful_rate, p.helpful_rate, has),
+        note: fb.rated ? `${actNum((fb.buckets || {}).helpful)} of ${actNum(fb.rated)} · ${actNum(fb.explicit)} chosen by the user`
+                       : "no rated answers yet" };
+    })(),
     { key: "tokens", label: "Tokens consumed", value: actNum(c.tokens), delta: d("tokens", { neutral: true }),
       note: c.tokens ? `${actNum(c.prompt_tokens)} in · ${actNum(c.completion_tokens)} out` : "" },
     { key: "orgs", label: scope.self && !execIsAdmin() ? "Orgs you can see" : "Orgs connected", value: actNum(inv.orgs_total),
@@ -534,7 +556,7 @@ function execTiles(r) {
       ? { key: "days", label: "Days active", value: actNum(c.active_days), delta: d("active_days"),
           note: n(c.actions, "action", "actions") }
       : { key: "people", label: "Active people", value: actNum(c.active_users), delta: d("active_users"),
-          note: inv.users_total != null ? `of ${inv.users_total} accounts` : "" },
+          note: inv.users_total != null ? `of ${inv.users_total} ${scope.team ? "on the team" : "accounts"}` : "" },
     { key: "accounts", label: "Customer accounts", value: actNum(inv.accounts_total),
       delta: none, note: `${c.accounts_worked_on || 0} worked on` },
     { key: "lookups", label: "Org lookups", value: actNum(c.kb_lookups), delta: d("kb_lookups"),
@@ -599,15 +621,51 @@ async function loadExecSummary() {
   if (!kpis) return;
   const seq = ++EXEC_SEQ;
   const days = (document.getElementById("execDays") || {}).value || 30;
-  const user = execIsAdmin() ? ((document.getElementById("execUser") || {}).value || "") : "";
+  const team = (document.getElementById("execTeam") || {}).value || "";
+  const user = execIsAdmin() && !team ? ((document.getElementById("execUser") || {}).value || "") : "";
   if (typeof setBusy === "function") setBusy(kpis);
   populateExecUserPicker();
   const r = await apiJson(`/api/usage/summary?days=${encodeURIComponent(days)}${
-    user ? `&username=${encodeURIComponent(user)}` : ""}`, {}, null);
+    team ? `&manager_id=${encodeURIComponent(team)}` : (user ? `&username=${encodeURIComponent(user)}` : "")}`, {}, null);
   if (seq !== EXEC_SEQ) return;   // a newer period was picked while this one loaded
   if (!r) { kpis.innerHTML = `<p class="status-line error">Could not load the summary.</p>`; return; }
   EXEC_LAST = r;
+  execPopulateTeams(r);
   renderExecSummary(r);
+}
+
+/** The Team picker shows only for people allowed one: every admin once a
+ *  manager exists, and a non-admin linked to a manager (their team only). */
+function execPopulateTeams(r) {
+  const wrap = document.getElementById("execTeamWrap");
+  const sel = document.getElementById("execTeam");
+  if (!wrap || !sel) return;
+  const teams = r.teams || [];
+  wrap.style.display = teams.length ? "" : "none";
+  sel.innerHTML = `<option value="">${execIsAdmin() ? "All teams" : "Just me"}</option>` + teams.map(t =>
+    `<option value="${actEsc(t.id)}">${actEsc(t.name)} (${t.team_size})</option>`).join("");
+  sel.value = r.team ? r.team.id : "";
+}
+
+function execTeamChanged() {
+  const u = document.getElementById("execUser");
+  if (u) u.value = "";
+  loadExecSummary();
+}
+
+function execUserChanged() {
+  const t = document.getElementById("execTeam");
+  if (t) t.value = "";
+  loadExecSummary();
+}
+
+function focusExecTeam(id) {
+  const sel = document.getElementById("execTeam");
+  if (!sel || ![...sel.options].some(o => o.value === id)) return;
+  sel.value = id;
+  execTeamChanged();
+  const hero = document.getElementById("execKpis");
+  if (hero && hero.scrollIntoView) hero.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function renderExecSummary(r) {
@@ -616,7 +674,7 @@ function renderExecSummary(r) {
   const scope = execScope(r);
 
   const title = document.getElementById("execTitle");
-  if (title) title.textContent = scope.self && scope.label !== "you"
+  if (title) title.textContent = (scope.team || (scope.self && scope.label !== "you"))
     ? `Executive summary · ${scope.label}` : (scope.self ? "Your summary" : "Executive summary");
   const range = document.getElementById("execRange");
   if (range) range.innerHTML = `${actEsc(r.from)} &rarr; ${actEsc(r.to)} UTC
@@ -636,6 +694,8 @@ function renderExecSummary(r) {
     Counts only &mdash; no question text, log content or customer data is kept.`;
 
   renderExecTrend(r);
+  renderExecFeedback(r);
+  renderExecTeams(r);
 
   // --- this period vs the last
   const sec = v => `${v || 0}s`;
@@ -646,6 +706,11 @@ function renderExecSummary(r) {
     ["Avg tokens per question", "avg_tokens_per_question", { neutral: true }],
     ["Avg answer time", "avg_answer_seconds", { lowerIsBetter: true, fmt: sec }],
     ["Questions answered", "answer_rate", { fmt: pctf }],
+    ["Answers rated", "rated_answers"],
+    ["Rated helpful (resolved)", "helpful_answers"],
+    ["Partially helpful", "partial_answers"],
+    ["Not helpful", "not_helpful_answers", { lowerIsBetter: true }],
+    ["Helpful rate", "helpful_rate", { fmt: pctf }],
     !scope.self ? ["Active people", "active_users"] : null,
     ["Days with activity", "active_days"],
     ["Actions, all channels", "actions"],
@@ -705,17 +770,28 @@ function renderExecSummary(r) {
       <div class="exec-bar-num wide">${actNum(m.questions)} Qs · ${actNum(m.tokens)} tokens</div></div>`).join("")
     : `<p class="muted">No AI questions in this period.</p>`;
 
-  // --- people (admin, everyone)
+  // --- people (admin: everyone or a team; a linked manager: their team)
   const card = document.getElementById("execPeopleCard");
-  if (card) card.style.display = execIsAdmin() && r.top_users ? "" : "none";
-  if (execIsAdmin() && r.top_users) {
+  if (card) card.style.display = r.top_users ? "" : "none";
+  const pTitle = document.getElementById("execPeopleTitle");
+  if (pTitle) pTitle.textContent = scope.team ? `Team members · ${r.team.name}` : "Top people";
+  const pSub = document.getElementById("execPeopleSub");
+  if (pSub) pSub.textContent = scope.team
+    ? "Everyone mapped to this manager, including anyone with no activity this period."
+      + (execIsAdmin() ? " Click a row to narrow the summary to that account." : "")
+    : "Ranked by AI questions plus actions. Click a row to narrow the summary to that account.";
+  if (r.top_users) {
     const me = typeof currentUsername === "function" ? currentUsername() : null;
-    actFill("execPeople", r.top_users, 8, "No active accounts in this period.", u => `<tr class="act-user-row"
-        data-user="${actEsc(u.username)}" title="Narrow the summary to ${actEsc(u.username)}">
+    const clickable = execIsAdmin();
+    actFill("execPeople", r.top_users, 10, "No active accounts in this period.", u => `<tr class="${clickable ? "act-user-row" : ""}"
+        ${clickable ? `data-user="${actEsc(u.username)}" title="Narrow the summary to ${actEsc(u.username)}"` : ""}>
       <td>${actEsc(u.username)}${u.username === me ? " <span class='badge'>you</span>" : ""}</td>
+      <td>${u.manager ? actEsc(u.manager) : "<span class='muted'>&mdash;</span>"}</td>
       <td class="num">${actNum(u.questions)}</td><td class="num">${actNum(u.tokens)}</td>
       <td class="num">${actNum(u.actions)}</td><td class="num">${u.logs || "-"}</td>
       <td class="num">${u.incidents || "-"}</td><td class="num">${u.active_days}</td>
+      <td class="num" title="${actNum(u.explicit_ratings || 0)} of ${actNum(u.rated_answers || 0)} chosen by the user">${
+        u.rated_answers ? `${u.helpful_rate}%` : "-"}</td>
       <td>${(u.channels || []).map(actChannelChip).join(" ")}</td></tr>`);
     document.getElementById("execPeople").onclick = e => {
       const tr = e.target.closest && e.target.closest("tr[data-user]");
@@ -727,6 +803,8 @@ function renderExecSummary(r) {
 function focusExecUser(username) {
   const sel = document.getElementById("execUser");
   if (!sel) return;
+  const team = document.getElementById("execTeam");
+  if (team) team.value = "";
   if (![...sel.options].some(o => o.value === username)) {
     const opt = document.createElement("option");
     opt.value = username; opt.textContent = username;
@@ -769,6 +847,80 @@ function renderExecTrend(r) {
     <div class="usage-legend">${actEsc(label)} per day. ${summary} Hover a bar for that day.</div>`;
 }
 
+/** The four levels, the three-way rollup, and how much of it was chosen
+ *  rather than left on the default. */
+function renderExecFeedback(r) {
+  const host = document.getElementById("execFeedback");
+  if (!host) return;
+  const fb = (r.current || {}).feedback || {};
+  const sub = document.getElementById("execFeedbackSub");
+  if (!fb.rated) {
+    if (sub) sub.textContent = "";
+    host.innerHTML = `<p class="muted">No rated answers in this period. Every in-app answer now carries a
+      helpfulness control; answers from before it was added are not counted.</p>`;
+    return;
+  }
+  const b = fb.buckets || {};
+  const pct = n => `${Math.round((n || 0) / fb.rated * 1000) / 10}%`;
+  if (sub) sub.textContent = `${actNum(fb.rated)} answers · ${actNum(fb.explicit)} rated by choice · ${
+    actNum(fb.raters)} ${fb.raters === 1 ? "person" : "people"} rated`;
+  const box = (k, label, n) => `<div class="exec-fb-bucket ${k}">
+      <div class="v">${actNum(n)} <span class="muted" style="font-size:14px;font-weight:400">${pct(n)}</span></div>
+      <div class="l">${label}</div></div>`;
+  const top = Math.max(1, ...(fb.levels || []).map(l => l.count));
+  const rows = (fb.levels || []).slice().reverse().map(l => {
+    const defaulted = l.count - l.explicit;
+    const detail = `${actNum(l.count)} · ${l.pct ?? 0}%`;
+    const who = l.key === (r.feedback_default || "resolved") && defaulted
+      ? `${actNum(l.explicit)} chosen, ${actNum(defaulted)} default`
+      : `${actNum(l.users)} ${l.users === 1 ? "person" : "people"} chose this`;
+    return `<div class="exec-fb-row">
+      <div class="exec-bar-label">${actEsc(l.label)}</div>
+      <div class="ladder-track"><div class="ladder-fill fb-${l.key}" style="width:${l.count ? Math.max(3, Math.round(l.count / top * 100)) : 0}%"></div></div>
+      <div class="exec-bar-num" title="${actEsc(who)}">${detail}<div class="muted" style="font-size:11px">${actEsc(who)}</div></div>
+    </div>`;
+  }).join("");
+  const note = fb.default
+    ? `${actNum(fb.default)} of ${actNum(fb.rated)} answers were left on the default, "Resolved the issue".`
+      + (fb.explicit ? ` Counting only answers someone actually rated, ${fb.explicit_helpful_rate}% were resolved.` : "")
+    : "Every answer in this period was rated by choice.";
+  host.innerHTML = `<div class="exec-fb-buckets">
+      ${box("helpful", "Helpful &mdash; resolved the issue", b.helpful)}
+      ${box("partial", "Partially helpful &mdash; partly resolved, or guidance", b.partial)}
+      ${box("not_helpful", "Not helpful", b.not_helpful)}
+    </div>${rows}<p class="muted exec-foot">${actEsc(note)}</p>`;
+}
+
+function execSplit(buckets, total) {
+  if (!total) return `<span class="muted">-</span>`;
+  const w = k => `${((buckets || {})[k] || 0) / total * 100}%`;
+  return `<span class="exec-fb-split" title="${(buckets || {}).helpful || 0} helpful / ${(buckets || {}).partial || 0} partial / ${
+    (buckets || {}).not_helpful || 0} not helpful"><i class="helpful" style="width:${w("helpful")}"></i><i class="partial"
+    style="width:${w("partial")}"></i><i class="not_helpful" style="width:${w("not_helpful")}"></i></span>`;
+}
+
+/** One row per manager on the everyone view (admin). */
+function renderExecTeams(r) {
+  const card = document.getElementById("execTeamsCard");
+  if (!card) return;
+  const rows = r.by_manager || [];
+  card.style.display = rows.length ? "" : "none";
+  if (!rows.length) return;
+  actFill("execTeams", rows, 10, "No managers yet.", t => `<tr class="${t.manager_id ? "act-user-row" : ""}"
+      ${t.manager_id ? `data-team="${actEsc(t.manager_id)}" title="Narrow the summary to ${actEsc(t.manager)}'s team"` : ""}>
+    <td>${t.manager_id ? `<b>${actEsc(t.manager)}</b>` : "<span class='muted'>No manager</span>"}</td>
+    <td class="num">${t.team_size}</td><td class="num">${t.active}</td>
+    <td class="num">${actNum(t.questions)}</td><td class="num">${actNum(t.tokens)}</td>
+    <td class="num">${actNum(t.actions)}</td><td class="num">${t.incidents || "-"}</td>
+    <td class="num" title="${actNum(t.explicit_ratings)} chosen by the user">${actNum(t.rated_answers)}</td>
+    <td>${execSplit(t.feedback_buckets, t.rated_answers)}</td>
+    <td class="num">${t.rated_answers ? `${t.helpful_rate}%` : "-"}</td></tr>`);
+  document.getElementById("execTeams").onclick = e => {
+    const tr = e.target.closest && e.target.closest("tr[data-team]");
+    if (tr) focusExecTeam(tr.dataset.team);
+  };
+}
+
 /** Plain text for Teams / email. Same tiles and sentence as the page. */
 function execSummaryText(r) {
   const scope = execScope(r);
@@ -781,6 +933,22 @@ function execSummaryText(r) {
     ...execTiles(r).map(t => `- ${t.label}: ${t.value.replace(/&[a-z]+;/g, "")}` +
       (t.delta.text ? ` (${t.delta.text})` : "") + (t.note ? ` - ${t.note}` : "")),
   ];
+  const fb = (r.current || {}).feedback || {};
+  if (fb.rated) {
+    const b = fb.buckets || {};
+    lines.push("", `Answer feedback (${fb.rated} answers, ${fb.explicit} rated by choice):`);
+    lines.push(`- Helpful (resolved): ${b.helpful} (${fb.helpful_rate}%)`);
+    lines.push(`- Partially helpful: ${b.partial} (${fb.partial_rate}%)`);
+    lines.push(`- Not helpful: ${b.not_helpful} (${fb.not_helpful_rate}%)`);
+    (fb.levels || []).forEach(l => lines.push(`  - ${l.label}: ${l.count} (${l.users} ${l.users === 1 ? "person" : "people"} chose it)`));
+    if (fb.default) lines.push(`  ${fb.default} left on the default "Resolved the issue".`);
+  }
+  const teams = (r.by_manager || []).filter(t => t.manager_id);
+  if (teams.length) {
+    lines.push("", "By manager:");
+    teams.forEach(t => lines.push(`- ${t.manager}: ${t.active}/${t.team_size} active, ${t.questions} questions, ${
+      t.rated_answers ? `${t.helpful_rate}% helpful` : "no rated answers"}`));
+  }
   const accts = (r.top_accounts || []).filter(a => a.account !== "(unassigned)").slice(0, 5);
   if (accts.length) {
     lines.push("", "Top customer accounts:");
